@@ -40,12 +40,55 @@
                     {!! $service->content ?: '<p>نقدم خدمة ' . $service->title . ' وفق أعلى مقاييس النجارة والحرفية السعودية، مع إمكانية تفصيل التصاميم حسب المقاسات والمخططات الهندسية بدقة متناهية.</p>' !!}
                 </div>
 
-                <!-- Related Projects for this Service -->
-                @if($relatedPortfolios->count() > 0)
+                <!-- Gallery of 10 Random Photos from Projects Linked to this Service -->
+                @if($serviceGalleryPhotos->count() > 0)
                     <div class="space-y-6 pt-6">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-2xl font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-camera-retro text-gold-500"></i>
+                                <span>{{ app()->getLocale() === 'ar' ? 'معرض صور الأعمال المنفذة في هذه الخدمة' : 'Service Photo Gallery' }}</span>
+                            </h3>
+                            <span class="text-xs text-gold-400 font-mono font-bold bg-gold-500/10 border border-gold-500/20 px-3 py-1 rounded-xl">
+                                {{ $serviceGalleryPhotos->count() }} {{ app()->getLocale() === 'ar' ? 'صور مختارة' : 'Photos' }}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-4" id="serviceGalleryGrid">
+                            @foreach($serviceGalleryPhotos as $photoIdx => $photo)
+                                <div class="glass-card rounded-2xl overflow-hidden group hover:-translate-y-1.5 transition-all duration-300 cursor-pointer shadow-lg relative aspect-square"
+                                     onclick="openServiceGalleryPhoto({{ $photoIdx }})">
+                                    <img src="{{ $photo['image_url'] }}" alt="{{ $photo['project_title'] }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-dark-950/90 via-transparent to-transparent opacity-75 group-hover:opacity-100 transition-opacity"></div>
+
+                                    <!-- Hover Overlay -->
+                                    <div class="absolute inset-0 bg-dark-950/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-3 text-center backdrop-blur-xs">
+                                        <div class="w-10 h-10 rounded-xl bg-gold-gradient text-slate-950 flex items-center justify-center text-base shadow-2xl transform scale-75 group-hover:scale-100 transition-transform mb-1.5">
+                                            <i class="fa-solid fa-expand"></i>
+                                        </div>
+                                        <span class="text-xs font-bold text-white leading-snug drop-shadow-md line-clamp-2">{{ $photo['project_title'] }}</span>
+                                    </div>
+
+                                    <!-- Bottom Badge -->
+                                    <div class="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between z-10 pointer-events-none">
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/75 text-gold-400 backdrop-blur-md border border-white/10 truncate max-w-[85%]">
+                                            {{ $photo['project_title'] }}
+                                        </span>
+                                        <span class="w-6 h-6 rounded-md bg-black/75 text-gold-400 text-[10px] backdrop-blur-md flex items-center justify-center border border-white/10">
+                                            <i class="fa-solid fa-camera"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                <!-- Related Full Projects (If any) -->
+                @if($portfolioDisplayMode === 'full_details' && $relatedPortfolios->count() > 0)
+                    <div class="space-y-6 pt-6 border-t border-white/10">
                         <h3 class="text-2xl font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-images text-gold-500"></i>
-                            <span>{{ app()->getLocale() === 'ar' ? 'مشاريع وأعمال منفذة في هذه الخدمة' : 'Projects in this Service' }}</span>
+                            <span>{{ app()->getLocale() === 'ar' ? 'مشاريع وأعمال متكاملة في هذه الخدمة' : 'Projects in this Service' }}</span>
                         </h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                             @foreach($relatedPortfolios as $item)
@@ -123,3 +166,16 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    window.serviceGalleryPhotos = @json($serviceGalleryPhotos ? $serviceGalleryPhotos->pluck('image_url')->toArray() : []);
+    window.serviceGalleryTitles = @json($serviceGalleryPhotos ? $serviceGalleryPhotos->pluck('project_title')->toArray() : []);
+
+    function openServiceGalleryPhoto(index) {
+        if (typeof openPortfolioLightbox === 'function' && window.serviceGalleryPhotos && window.serviceGalleryPhotos.length > 0) {
+            openPortfolioLightbox(window.serviceGalleryPhotos, window.serviceGalleryTitles, index);
+        }
+    }
+</script>
+@endpush

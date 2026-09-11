@@ -20,10 +20,47 @@ class PortfolioController extends Controller
             });
         }
 
-        $portfolios = $query->orderBy('sort_order')->latest()->paginate(12)->withQueryString();
+        $allActivePortfolios = $query->orderBy('sort_order')->latest()->get();
+        $portfolios = $query->paginate(12)->withQueryString();
         $services = Service::where('is_active', true)->get();
+        $portfolioDisplayMode = \App\Models\Setting::get('portfolio_display_mode', 'gallery_only');
 
-        return view('frontend.portfolio.index', compact('portfolios', 'services'));
+        // Extract individual photos from all active projects
+        $galleryPhotos = collect();
+        foreach ($allActivePortfolios as $portfolio) {
+            if ($portfolio->main_image) {
+                $galleryPhotos->push([
+                    'image_url' => $portfolio->main_image_url,
+                    'portfolio_id' => $portfolio->id,
+                    'project_title' => $portfolio->title,
+                    'service_title' => $portfolio->service?->title,
+                    'slug' => $portfolio->slug,
+                ]);
+            }
+            foreach ($portfolio->images as $attachment) {
+                $imgUrl = $attachment->url;
+                if ($imgUrl !== $portfolio->main_image_url) {
+                    $galleryPhotos->push([
+                        'image_url' => $imgUrl,
+                        'portfolio_id' => $portfolio->id,
+                        'project_title' => $portfolio->title,
+                        'service_title' => $portfolio->service?->title,
+                        'slug' => $portfolio->slug,
+                    ]);
+                }
+            }
+        }
+
+        // Shuffle randomly for dynamic gallery display
+        $galleryPhotos = $galleryPhotos->shuffle();
+
+        return view('frontend.portfolio.index', compact(
+            'portfolios',
+            'services',
+            'portfolioDisplayMode',
+            'allActivePortfolios',
+            'galleryPhotos'
+        ));
     }
 
     public function show($slug)

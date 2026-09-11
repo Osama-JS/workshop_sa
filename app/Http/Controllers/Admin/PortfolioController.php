@@ -48,7 +48,7 @@ class PortfolioController extends Controller
     {
         $validated = $request->validate([
             'title_ar' => ['required', 'string', 'max:255'],
-            'title_en' => ['required', 'string', 'max:255'],
+            'title_en' => ['nullable', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', 'unique:portfolios,slug'],
             'service_id' => ['nullable', 'exists:services,id'],
             'client_name' => ['nullable', 'string', 'max:255'],
@@ -65,9 +65,12 @@ class PortfolioController extends Controller
             'sort_order' => ['nullable', 'integer'],
         ]);
 
-        $slug = !empty($validated['slug']) 
-            ? Str::slug($validated['slug']) 
-            : Str::slug($validated['title_en']);
+        $titleEn = !empty($validated['title_en']) ? $validated['title_en'] : $validated['title_ar'];
+
+        $slugBase = !empty($validated['slug']) 
+            ? $validated['slug'] 
+            : (!empty($validated['title_en']) ? $validated['title_en'] : $validated['title_ar']);
+        $slug = Str::slug($slugBase) ?: 'project-' . time();
 
         $originalSlug = $slug;
         $count = 1;
@@ -78,7 +81,7 @@ class PortfolioController extends Controller
 
         $data = [
             'title_ar' => $validated['title_ar'],
-            'title_en' => $validated['title_en'],
+            'title_en' => $titleEn,
             'slug' => $slug,
             'service_id' => $validated['service_id'] ?? null,
             'client_name' => $validated['client_name'] ?? null,
@@ -101,6 +104,7 @@ class PortfolioController extends Controller
 
         // Upload Gallery Images
         if ($request->hasFile('gallery_images')) {
+            $isFirst = true;
             foreach ($request->file('gallery_images') as $img) {
                 $imgPath = $img->store('portfolios/gallery', 'public');
                 PortfolioAttachment::create([
@@ -110,6 +114,12 @@ class PortfolioController extends Controller
                     'media_type' => 'image',
                     'file_size' => round($img->getSize() / 1024) . ' KB',
                 ]);
+
+                // If no main_image was provided, use the first gallery image as main image
+                if (empty($portfolio->main_image) && $isFirst) {
+                    $portfolio->update(['main_image' => $imgPath]);
+                }
+                $isFirst = false;
             }
         }
 
@@ -141,7 +151,7 @@ class PortfolioController extends Controller
     {
         $validated = $request->validate([
             'title_ar' => ['required', 'string', 'max:255'],
-            'title_en' => ['required', 'string', 'max:255'],
+            'title_en' => ['nullable', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', 'unique:portfolios,slug,' . $portfolio->id],
             'service_id' => ['nullable', 'exists:services,id'],
             'client_name' => ['nullable', 'string', 'max:255'],
@@ -158,9 +168,11 @@ class PortfolioController extends Controller
             'sort_order' => ['nullable', 'integer'],
         ]);
 
+        $titleEn = !empty($validated['title_en']) ? $validated['title_en'] : $validated['title_ar'];
+
         $data = [
             'title_ar' => $validated['title_ar'],
-            'title_en' => $validated['title_en'],
+            'title_en' => $titleEn,
             'service_id' => $validated['service_id'] ?? null,
             'client_name' => $validated['client_name'] ?? null,
             'location' => $validated['location'] ?? null,

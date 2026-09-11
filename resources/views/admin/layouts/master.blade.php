@@ -680,6 +680,45 @@
             // Initialize Select2 & Datepickers immediately
             initAllSelect2AndDatepickers();
 
+            // Universal Confirmation Modal for all delete buttons
+            document.addEventListener('click', function(e) {
+                const btn = e.target.closest('.confirm-delete');
+                if (!btn) return;
+                e.preventDefault();
+
+                const form = btn.closest('form');
+                if (!form) return;
+
+                const title = btn.getAttribute('data-title') || "{{ app()->getLocale() === 'ar' ? 'تأكيد عملية الحذف' : 'Confirm Deletion' }}";
+                const text = btn.getAttribute('data-text') || "{{ app()->getLocale() === 'ar' ? 'هل أنت متأكد من رغبتك في حذف هذا العنصر؟ لا يمكن التراجع عن هذه العملية بعد إتمامها.' : 'Are you sure you want to delete this item? This action cannot be undone.' }}";
+
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: title,
+                        text: text,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#dc2626',
+                        cancelButtonColor: '#64748b',
+                        confirmButtonText: "{{ app()->getLocale() === 'ar' ? 'نعم، قم بالحذف' : 'Yes, Delete' }}",
+                        cancelButtonText: "{{ app()->getLocale() === 'ar' ? 'إلغاء' : 'Cancel' }}",
+                        customClass: {
+                            popup: 'rounded-2xl shadow-2xl border border-slate-100',
+                            confirmButton: 'rounded-xl px-5 py-2.5 font-bold text-xs shadow-md',
+                            cancelButton: 'rounded-xl px-5 py-2.5 font-bold text-xs'
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+                } else {
+                    if (confirm(text)) {
+                        form.submit();
+                    }
+                }
+            });
+
             // Request Browser Desktop Notification Permission on first interaction
             if ("Notification" in window && Notification.permission === "default") {
                 Notification.requestPermission();

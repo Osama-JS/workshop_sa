@@ -304,89 +304,188 @@
 <section id="portfolio" class="py-24 bg-dark-900 relative border-t border-white/5">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Section Header -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
             <div class="space-y-3">
                 <span class="text-xs font-bold uppercase tracking-widest text-gold-500 block">
                     {{ app()->getLocale() === 'ar' ? 'سابقة أعمالنا وإنجازاتنا' : 'Our Masterpieces' }}
                 </span>
                 <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
-                    {{ app()->getLocale() === 'ar' ? 'معرض المشاريع والأعمال المنفذة' : 'Completed Projects Showcase' }}
+                    {{ $portfolioDisplayMode === 'gallery_only' ? (app()->getLocale() === 'ar' ? 'معرض صور الأعمال والمشاريع' : 'Photo Gallery & Showcase') : (app()->getLocale() === 'ar' ? 'معرض المشاريع والأعمال المنفذة' : 'Completed Projects Showcase') }}
                 </h2>
                 <div class="w-16 h-1 bg-gold-500 rounded-full"></div>
             </div>
             <div>
                 <a href="{{ route('portfolio.index') }}" class="px-6 py-3 rounded-xl glass-card text-white hover:bg-white/10 text-xs font-bold border border-white/20 transition inline-flex items-center gap-2">
-                    <span>{{ app()->getLocale() === 'ar' ? 'تصفح كافة المشاريع' : 'Explore Full Gallery' }}</span>
+                    <span>{{ app()->getLocale() === 'ar' ? 'تصفح كافة الأعمال والمعرض' : 'Explore Full Gallery' }}</span>
                     <i class="fa-solid fa-arrow-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }} text-[10px] text-gold-500"></i>
                 </a>
             </div>
         </div>
 
-        <!-- Projects Centered Flex Grid -->
-        <div class="flex flex-wrap justify-center gap-6">
-            @forelse($featuredPortfolios as $item)
-                <div class="glass-card rounded-2xl overflow-hidden group hover:-translate-y-1 transition duration-300 flex flex-col justify-between w-full sm:w-[calc(50%-0.85rem)] lg:w-[calc(25%-1.25rem)] max-w-sm">
-                    <div>
-                        <!-- Cover Image -->
-                        <div class="h-48 relative overflow-hidden bg-dark-900">
-                            <img src="{{ $item->main_image_url }}" alt="{{ $item->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                            <div class="absolute inset-0 bg-gradient-to-t from-dark-900 via-transparent to-transparent"></div>
+        @if($portfolioDisplayMode === 'gallery_only')
+            <!-- ================= GALLERY MODE: INDIVIDUAL SHUFFLED PHOTOS ================= -->
+            @if($galleryPhotos->count() > 0)
+                <!-- Project Filter Tabs (Filter by Project Name) -->
+                <div class="flex flex-wrap items-center justify-center gap-2 mb-10">
+                    <button type="button" onclick="filterGalleryItems('all', this)" class="gallery-filter-btn active px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs font-bold transition-all duration-300 bg-gold-gradient text-slate-950 shadow-lg shadow-gold-500/20 scale-105">
+                        {{ app()->getLocale() === 'ar' ? 'جميع الأعمال والصور' : 'All Works & Photos' }}
+                    </button>
+                    @foreach($featuredPortfolios as $pItem)
+                        <button type="button" onclick="filterGalleryItems('{{ $pItem->id }}', this)" class="gallery-filter-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs font-bold transition-all duration-300 glass-card text-slate-300 hover:text-white hover:border-gold-500/40">
+                            {{ $pItem->title }}
+                        </button>
+                    @endforeach
+                </div>
 
-                            <!-- Badges Overlay -->
-                            <div class="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between">
-                                @if($item->service)
-                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-gold-500 text-slate-950">
-                                        {{ $item->service->title }}
+                <!-- Gallery Photos Grid -->
+                <div class="flex flex-wrap justify-center gap-6" id="homeGalleryContainer">
+                    @foreach($galleryPhotos as $photoIndex => $photo)
+                        <div class="gallery-grid-item glass-card rounded-2xl overflow-hidden group hover:-translate-y-1.5 transition-all duration-300 w-full sm:w-[calc(50%-0.85rem)] lg:w-[calc(25%-1.25rem)] max-w-sm cursor-pointer shadow-lg"
+                             data-project-id="{{ $photo['portfolio_id'] }}"
+                             onclick="openHomeGalleryPhoto({{ $photoIndex }})">
+                            
+                            <div class="h-60 relative overflow-hidden bg-dark-950">
+                                <img src="{{ $photo['image_url'] }}" alt="{{ $photo['project_title'] }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                <div class="absolute inset-0 bg-gradient-to-t from-dark-950/90 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
+
+                                <!-- Hover Overlay with Zoom Icon & Title -->
+                                <div class="absolute inset-0 bg-dark-950/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-4 text-center backdrop-blur-xs">
+                                    <div class="w-12 h-12 rounded-2xl bg-gold-gradient text-slate-950 flex items-center justify-center text-lg shadow-2xl transform scale-75 group-hover:scale-100 transition-transform mb-2">
+                                        <i class="fa-solid fa-expand"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-white leading-snug drop-shadow-md">{{ $photo['project_title'] }}</span>
+                                    <span class="text-[10px] text-gold-400 mt-1 flex items-center gap-1">
+                                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                                        <span>{{ app()->getLocale() === 'ar' ? 'عرض الصورة بالحجم الكامل' : 'View Full Image' }}</span>
                                     </span>
-                                @endif
-                                <div class="flex items-center gap-1.5">
-                                    @if($item->images->count() > 0)
-                                        <span class="px-1.5 py-0.5 rounded bg-black/70 text-white text-[9px] font-bold backdrop-blur-md">
-                                            <i class="fa-solid fa-camera text-gold-400"></i> {{ $item->images->count() }}
-                                        </span>
-                                    @endif
-                                    @if($item->pdfs->count() > 0)
-                                        <span class="px-1.5 py-0.5 rounded bg-black/70 text-amber-300 text-[9px] font-bold backdrop-blur-md">
-                                            <i class="fa-solid fa-file-pdf"></i> PDF
-                                        </span>
-                                    @endif
+                                </div>
+
+                                <!-- Badges Overlay -->
+                                <div class="absolute bottom-3 inset-x-3 flex items-center justify-between z-10 pointer-events-none">
+                                    <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-black/75 text-gold-400 backdrop-blur-md border border-white/10 shadow-sm truncate max-w-[80%]">
+                                        {{ $photo['project_title'] }}
+                                    </span>
+                                    <span class="w-7 h-7 rounded-lg bg-black/75 text-white text-[10px] font-bold backdrop-blur-md flex items-center justify-center border border-white/10">
+                                        <i class="fa-solid fa-camera text-gold-400 text-[10px]"></i>
+                                    </span>
                                 </div>
                             </div>
                         </div>
-
-                        <!-- Content -->
-                        <div class="p-4 space-y-1.5">
-                            <h4 class="font-bold text-white text-sm group-hover:text-gold-400 transition line-clamp-1">
-                                <a href="{{ route('portfolio.show', $item->slug) }}">{{ $item->title }}</a>
-                            </h4>
-                            @if($item->client_name)
-                                <p class="text-[11px] text-slate-400 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-user-tie text-[10px] text-wood-500"></i>
-                                    <span class="truncate">{{ $item->client_name }}</span>
-                                    @if($item->location)
-                                        <span>• {{ $item->location }}</span>
-                                    @endif
-                                </p>
-                            @endif
-                        </div>
-                    </div>
-
-                    <!-- Footer Action -->
-                    <div class="px-4 py-3 border-t border-white/5 bg-white/[0.02] flex items-center justify-between text-xs">
-                        <a href="{{ route('portfolio.show', $item->slug) }}" class="text-gold-400 hover:text-gold-300 font-bold flex items-center gap-1 text-[11px]">
-                            <span>{{ app()->getLocale() === 'ar' ? 'عرض تفاصيل المشروع' : 'View Project' }}</span>
-                            <i class="fa-solid fa-arrow-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }} text-[9px]"></i>
-                        </a>
-                    </div>
+                    @endforeach
                 </div>
-            @empty
+            @else
+                <div class="w-full text-center py-12 text-slate-500 text-xs">
+                    {{ app()->getLocale() === 'ar' ? 'لا توجد صور مضافة في المعرض حالياً' : 'No gallery photos added yet.' }}
+                </div>
+            @endif
+
+        @else
+            <!-- ================= FULL DETAILS MODE: PROJECT CARDS ================= -->
+            @if($featuredPortfolios->count() > 0)
+                <div class="flex flex-wrap items-center justify-center gap-2 mb-10">
+                    <button type="button" onclick="filterGalleryItems('all', this)" class="gallery-filter-btn active px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs font-bold transition-all duration-300 bg-gold-gradient text-slate-950 shadow-lg shadow-gold-500/20 scale-105">
+                        {{ app()->getLocale() === 'ar' ? 'جميع المشاريع' : 'All Projects' }}
+                    </button>
+                    @foreach($featuredPortfolios as $pItem)
+                        <button type="button" onclick="filterGalleryItems('{{ $pItem->id }}', this)" class="gallery-filter-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs font-bold transition-all duration-300 glass-card text-slate-300 hover:text-white hover:border-gold-500/40">
+                            {{ $pItem->title }}
+                        </button>
+                    @endforeach
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-6" id="homeGalleryContainer">
+                    @foreach($featuredPortfolios as $item)
+                        <div class="gallery-grid-item glass-card rounded-2xl overflow-hidden group hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between w-full sm:w-[calc(50%-0.85rem)] lg:w-[calc(25%-1.25rem)] max-w-sm" data-project-id="{{ $item->id }}">
+                            <div>
+                                <div class="h-52 relative overflow-hidden bg-dark-900 cursor-pointer" onclick="window.location.href='{{ route('portfolio.show', $item->slug) }}'">
+                                    <img src="{{ $item->main_image_url }}" alt="{{ $item->title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-dark-950/80 via-transparent to-transparent"></div>
+
+                                    <div class="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between z-10 pointer-events-none">
+                                        @if($item->service)
+                                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-gold-500 text-slate-950 shadow-sm">
+                                                {{ $item->service->title }}
+                                            </span>
+                                        @else
+                                            <span></span>
+                                        @endif
+                                        <div class="flex items-center gap-1.5">
+                                            @php $imgCount = count($item->all_images_urls); @endphp
+                                            @if($imgCount > 0)
+                                                <span class="px-2 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-bold backdrop-blur-md flex items-center gap-1 border border-white/10">
+                                                    <i class="fa-solid fa-camera text-gold-400"></i> {{ $imgCount }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="p-4 space-y-1.5">
+                                    <h4 class="font-bold text-white text-sm group-hover:text-gold-400 transition line-clamp-1">
+                                        <a href="{{ route('portfolio.show', $item->slug) }}">{{ $item->title }}</a>
+                                    </h4>
+                                    @if($item->client_name || $item->location)
+                                        <p class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                                            @if($item->client_name)
+                                                <i class="fa-solid fa-user-tie text-[10px] text-wood-500"></i>
+                                                <span class="truncate">{{ $item->client_name }}</span>
+                                            @endif
+                                            @if($item->location)
+                                                <span>• {{ $item->location }}</span>
+                                            @endif
+                                        </p>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="px-4 py-3 border-t border-white/5 bg-white/[0.02] flex items-center justify-between text-xs">
+                                <a href="{{ route('portfolio.show', $item->slug) }}" class="text-gold-400 hover:text-gold-300 font-bold flex items-center gap-1 text-[11px]">
+                                    <span>{{ app()->getLocale() === 'ar' ? 'عرض تفاصيل المشروع' : 'View Project' }}</span>
+                                    <i class="fa-solid fa-arrow-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }} text-[9px]"></i>
+                                </a>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
                 <div class="col-span-full text-center py-12 text-slate-500 text-xs">
                     {{ app()->getLocale() === 'ar' ? 'لا توجد مشاريع مضافة حالياً' : 'No projects added yet.' }}
                 </div>
-            @endforelse
-        </div>
+            @endif
+        @endif
     </div>
 </section>
+
+@push('scripts')
+<script>
+    function filterGalleryItems(projectId, btn) {
+        document.querySelectorAll('.gallery-filter-btn').forEach(b => {
+            b.className = 'gallery-filter-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs font-bold transition-all duration-300 glass-card text-slate-300 hover:text-white hover:border-gold-500/40';
+        });
+        if (btn) {
+            btn.className = 'gallery-filter-btn active px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs font-bold transition-all duration-300 bg-gold-gradient text-slate-950 shadow-lg shadow-gold-500/20 scale-105';
+        }
+
+        const items = document.querySelectorAll('.gallery-grid-item');
+        items.forEach(item => {
+            const itemProjId = item.getAttribute('data-project-id');
+            if (projectId === 'all' || itemProjId === String(projectId)) {
+                item.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    item.style.opacity = '1';
+                    item.style.transform = 'scale(1)';
+                });
+            } else {
+                item.style.opacity = '0';
+                item.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    item.classList.add('hidden');
+                }, 200);
+            }
+        });
+    }
+</script>
+@endpush
 
 <!-- ==========================================
 <!-- ==========================================
@@ -708,6 +807,45 @@
                 }
             }, 4500);
         }
+    }
+
+    /* =========================================================================
+       HOMEPAGE GALLERY LIGHTBOX & FILTERING CONTROLLER
+       ========================================================================= */
+    window.homeGalleryPhotos = @json($galleryPhotos ? $galleryPhotos->pluck('image_url')->toArray() : []);
+    window.homeGalleryTitles = @json($galleryPhotos ? $galleryPhotos->pluck('project_title')->toArray() : []);
+
+    function openHomeGalleryPhoto(index) {
+        if (typeof openPortfolioLightbox === 'function' && window.homeGalleryPhotos && window.homeGalleryPhotos.length > 0) {
+            openPortfolioLightbox(window.homeGalleryPhotos, window.homeGalleryTitles, index);
+        }
+    }
+
+    function filterGalleryItems(projectId, btn) {
+        document.querySelectorAll('.gallery-filter-btn').forEach(b => {
+            b.className = 'gallery-filter-btn px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs font-bold transition-all duration-300 glass-card text-slate-300 hover:text-white hover:border-gold-500/40';
+        });
+        if (btn) {
+            btn.className = 'gallery-filter-btn active px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs font-bold transition-all duration-300 bg-gold-gradient text-slate-950 shadow-lg shadow-gold-500/20 scale-105';
+        }
+
+        const items = document.querySelectorAll('.gallery-grid-item');
+        items.forEach(item => {
+            const itemProjId = item.getAttribute('data-project-id');
+            if (projectId === 'all' || itemProjId === String(projectId)) {
+                item.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    item.style.opacity = '1';
+                    item.style.transform = 'scale(1)';
+                });
+            } else {
+                item.style.opacity = '0';
+                item.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    item.classList.add('hidden');
+                }, 200);
+            }
+        });
     }
 </script>
 @endpush

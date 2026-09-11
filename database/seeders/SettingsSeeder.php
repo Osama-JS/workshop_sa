@@ -62,6 +62,13 @@ class SettingsSeeder extends Seeder
             ['key' => 'mail_from_address', 'value' => 'notifications@artisanwood.sa', 'group' => 'smtp', 'type' => 'text', 'label_ar' => 'عنوان بريد المرسل', 'label_en' => 'From Address'],
             ['key' => 'mail_from_name', 'value' => 'ورشة أرتيزان للأعمال الخشبية', 'group' => 'smtp', 'type' => 'text', 'label_ar' => 'اسم المرسل', 'label_en' => 'From Name'],
             ['key' => 'notification_receiver_email', 'value' => 'admin@artisanwood.sa', 'group' => 'smtp', 'type' => 'text', 'label_ar' => 'البريد المستلم للإشعارات والطلبات الجديدة', 'label_en' => 'Admin Notification Receiver Email'],
+
+            // Portfolio & Gallery Settings
+            ['key' => 'portfolio_display_mode', 'value' => 'gallery_only', 'group' => 'portfolio', 'type' => 'text', 'label_ar' => 'نمط عرض المشاريع', 'label_en' => 'Portfolio Display Mode'],
+            ['key' => 'homepage_portfolio_count', 'value' => '8', 'group' => 'portfolio', 'type' => 'number', 'label_ar' => 'عدد المشاريع/الصور المعروضة في الصفحة الرئيسية', 'label_en' => 'Homepage Portfolio Items Count'],
+            ['key' => 'homepage_portfolio_source', 'value' => 'featured', 'group' => 'portfolio', 'type' => 'text', 'label_ar' => 'مصدر المشاريع في الصفحة الرئيسية', 'label_en' => 'Homepage Portfolio Source'],
+            ['key' => 'homepage_portfolio_layout', 'value' => 'grid', 'group' => 'portfolio', 'type' => 'text', 'label_ar' => 'تنسيق عرض المعرض في الصفحة الرئيسية', 'label_en' => 'Homepage Gallery Layout'],
+            ['key' => 'portfolio_quick_mode_enabled', 'value' => '1', 'group' => 'portfolio', 'type' => 'boolean', 'label_ar' => 'تفعيل نمط الإضافة السريعة للمشاريع افتراضياً', 'label_en' => 'Enable Quick Gallery Mode by Default'],
         ];
 
         foreach ($settings as $setting) {
@@ -69,3 +76,4 @@ class SettingsSeeder extends Seeder
         }
     }
 }
+

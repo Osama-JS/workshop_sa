@@ -42,6 +42,10 @@
             <i class="fa-solid fa-envelope-circle-check"></i>
             <span>{{ __('admin.tab_smtp') }}</span>
         </button>
+        <button type="button" onclick="switchTab('portfolio')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-600 hover:bg-slate-50" data-tab="portfolio">
+            <i class="fa-solid fa-images text-wood-600"></i>
+            <span>معرض الأعمال والمشاريع</span>
+        </button>
         <button type="button" onclick="switchTab('ai')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-600 hover:bg-slate-50" data-tab="ai">
             <i class="fa-solid fa-wand-magic-sparkles text-gold-600"></i>
             <span>المساعد الذكي (AI Assistant)</span>
@@ -1038,6 +1042,117 @@
         </form>
     </div>
 
+    <!-- TAB: PORTFOLIO & GALLERY SETTINGS -->
+    <div id="tab-content-portfolio" class="tab-pane space-y-6 hidden">
+        <form method="POST" action="{{ route('admin.settings.update') }}">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="group" value="portfolio">
+
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-8">
+                <!-- Header -->
+                <div class="border-b border-slate-100 pb-4">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-images text-wood-600"></i>
+                        <span>إعدادات معرض الأعمال والمشاريع في الموقع</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">التحكم في طريقة عرض المعرض (معرض صور عشوائي أو بطاقات مشاريع)، وتحديد عدد الصور المعروضة في الصفحة الرئيسية.</p>
+                </div>
+
+                <!-- 1. Display Mode: Gallery Mode vs Full Details Mode -->
+                <div class="space-y-3">
+                    <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider">
+                        نمط عرض الأعمال في الصفحة الرئيسية وصفحة المشاريع:
+                    </label>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Mode A: Direct Gallery Mode -->
+                        <label class="relative flex flex-col p-5 rounded-2xl border-2 cursor-pointer transition-all {{ ($allSettings['portfolio_display_mode']->value ?? 'gallery_only') === 'gallery_only' ? 'border-wood-600 bg-wood-50/50 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white' }}">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-xl bg-wood-600 text-white flex items-center justify-center text-sm">
+                                        <i class="fa-solid fa-border-all"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-slate-900">معرض صور مباشر (Gallery Only)</span>
+                                </div>
+                                <input type="radio" name="portfolio_display_mode" value="gallery_only" {{ ($allSettings['portfolio_display_mode']->value ?? 'gallery_only') === 'gallery_only' ? 'checked' : '' }} class="accent-wood-600">
+                            </div>
+                            <p class="text-[11px] text-slate-600 leading-relaxed">
+                                يعرض صور المشاريع بشكل عشوائي مع أزرار فلترة بأسماء المشاريع، وتكبير وعرض الصور بالـ Lightbox الفاخر مع الأسهم والتنقل السلس.
+                            </p>
+                            <span class="mt-2 inline-block text-[10px] font-bold text-wood-700 bg-wood-100/80 px-2.5 py-1 rounded-lg w-fit">المظهر الموصى به للمعارض والورش</span>
+                        </label>
+
+                        <!-- Mode B: Full Details Project Cards -->
+                        <label class="relative flex flex-col p-5 rounded-2xl border-2 cursor-pointer transition-all {{ ($allSettings['portfolio_display_mode']->value ?? 'gallery_only') === 'full_details' ? 'border-wood-600 bg-wood-50/50 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white' }}">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-xl bg-slate-700 text-white flex items-center justify-center text-sm">
+                                        <i class="fa-solid fa-address-card"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-slate-900">بطاقات مشاريع كاملة (Full Details Cards)</span>
+                                </div>
+                                <input type="radio" name="portfolio_display_mode" value="full_details" {{ ($allSettings['portfolio_display_mode']->value ?? 'gallery_only') === 'full_details' ? 'checked' : '' }} class="accent-wood-600">
+                            </div>
+                            <p class="text-[11px] text-slate-600 leading-relaxed">
+                                يعرض كل مشروع كبطاقة منفصلة مع غلاف وصور مصغرة وزر للانتقال لصفحة تفاصيل المشروع المنفصلة وملفات الـ PDF والفيديو.
+                            </p>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 2. Homepage Items Count -->
+                <div class="p-5 bg-slate-50/80 rounded-2xl border border-slate-200/70 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-800 flex items-center gap-2" for="homepage_portfolio_count">
+                                <i class="fa-solid fa-arrow-down-9-1 text-wood-600"></i>
+                                <span>عدد الصور / المشاريع المعروضة في الصفحة الرئيسية:</span>
+                            </label>
+                            <p class="text-[11px] text-slate-500 mt-0.5">يحدد كم عدد الصور التي تظهر في قسم المعرض بالصفحة الرئيسية (الافتراضي: 8 صور).</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="number" name="homepage_portfolio_count" id="homepage_portfolio_count" 
+                                value="{{ $allSettings['homepage_portfolio_count']->value ?? '8' }}" 
+                                min="2" max="60" step="1" 
+                                class="w-24 px-3 py-2 text-sm text-center border border-slate-200 rounded-xl font-mono font-bold bg-white text-wood-700 focus:outline-none focus:border-wood-500">
+                            <span class="text-xs font-bold text-slate-500">صورة / عنصر</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Homepage Portfolio Source -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="homepage_portfolio_source">
+                            مصدر صور/مشاريع الصفحة الرئيسية
+                        </label>
+                        <select id="homepage_portfolio_source" name="homepage_portfolio_source" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-wood-500 transition">
+                            <option value="featured" {{ ($allSettings['homepage_portfolio_source']->value ?? 'featured') === 'featured' ? 'selected' : '' }}>المشاريع المحددة كـ (مميزة ⭐) فقط</option>
+                            <option value="all" {{ ($allSettings['homepage_portfolio_source']->value ?? 'featured') === 'all' ? 'selected' : '' }}>جميع المشاريع والأعمال المضافة</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="portfolio_quick_mode_enabled">
+                            نمط الإضافة في لوحة التحكم
+                        </label>
+                        <select id="portfolio_quick_mode_enabled" name="portfolio_quick_mode_enabled" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-wood-500 transition">
+                            <option value="1" {{ ($allSettings['portfolio_quick_mode_enabled']->value ?? '1') === '1' ? 'selected' : '' }}>تفعيل نمط الإضافة السريع كمعرض صور (اسم + صور)</option>
+                            <option value="0" {{ ($allSettings['portfolio_quick_mode_enabled']->value ?? '1') === '0' ? 'selected' : '' }}>إظهار جميع الحقول التفصيلية والـ PDF تلقائياً</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-2 border-t border-slate-100">
+                    <button type="submit" class="px-8 py-2.5 rounded-xl bg-wood-600 hover:bg-wood-700 text-white text-xs font-bold shadow-lg shadow-wood-600/30 transition">
+                        <i class="fa-solid fa-floppy-disk ml-1"></i> {{ __('admin.save') }}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
     <!-- TAB: AI ASSISTANT CONFIGURATION -->
     <div id="tab-content-ai" class="tab-pane space-y-6 hidden">
         <form method="POST" action="{{ route('admin.settings.update') }}">
@@ -1221,6 +1336,177 @@
                     <button type="submit" class="px-8 py-2.5 rounded-xl bg-wood-600 hover:bg-wood-700 text-white text-xs font-bold shadow-lg shadow-wood-600/30 transition flex items-center gap-2">
                         <i class="fa-solid fa-floppy-disk"></i>
                         <span>حفظ إعدادات المساعد الذكي</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- TAB 9: PORTFOLIO & GALLERY SETTINGS -->
+    <div id="tab-content-portfolio" class="tab-pane hidden space-y-6">
+        <form method="POST" action="{{ route('admin.settings.update') }}">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="group" value="portfolio">
+
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-images text-wood-600"></i>
+                        <span>إعدادات معرض الأعمال والمشاريع (Portfolio & Gallery)</span>
+                    </h2>
+                    <span class="text-xs px-3 py-1 bg-wood-50 text-wood-700 font-semibold rounded-full border border-wood-200/60">
+                        تخصيص نمط العرض وطريقة الظهور
+                    </span>
+                </div>
+
+                <!-- 1. Display Mode: Gallery vs Full Details -->
+                <div class="space-y-3">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                        نمط عرض المشاريع في الموقع (Display Mode)
+                    </label>
+                    <p class="text-xs text-slate-500">اختر كيف يتفاعل الزوار مع صور ومشاريع المنصة في الصفحة الرئيسية وصفحة المشاريع:</p>
+
+                    @php
+                        $displayMode = $allSettings['portfolio_display_mode']->value ?? 'gallery_only';
+                    @endphp
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <!-- Option 1: Gallery Only (Lightbox) -->
+                        <label class="relative flex flex-col p-5 rounded-2xl border-2 cursor-pointer transition {{ $displayMode === 'gallery_only' ? 'border-wood-600 bg-wood-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white' }}">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-wood-100 text-wood-700 flex items-center justify-center text-lg">
+                                        <i class="fa-solid fa-expand"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-slate-900">نمط معرض الصور فقط (Gallery Mode)</h4>
+                                        <span class="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-md">موصى به للسرعة والبساطة</span>
+                                    </div>
+                                </div>
+                                <input type="radio" name="portfolio_display_mode" value="gallery_only" {{ $displayMode === 'gallery_only' ? 'checked' : '' }} class="w-4 h-4 text-wood-600 focus:ring-wood-500 border-slate-300">
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                عند نقر الزائر على أي مشروع أو صورة، يُفتح مباشرة **عارض صور متطور وفاخر (Lightbox)** يسمح باستعراض كافة صور المشروع والتنقل بينها والتكبير بسلاسة وسرعة فائقة بدون الانتقال لصفحات فرعية.
+                            </p>
+                        </label>
+
+                        <!-- Option 2: Full Project Details -->
+                        <label class="relative flex flex-col p-5 rounded-2xl border-2 cursor-pointer transition {{ $displayMode === 'full_details' ? 'border-wood-600 bg-wood-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white' }}">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-lg">
+                                        <i class="fa-solid fa-file-lines"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-slate-900">نمط التفاصيل والمواصفات الكاملة (Full Details)</h4>
+                                        <span class="text-[11px] text-slate-500 font-medium">للشركات والمشاريع الهندسية</span>
+                                    </div>
+                                </div>
+                                <input type="radio" name="portfolio_display_mode" value="full_details" {{ $displayMode === 'full_details' ? 'checked' : '' }} class="w-4 h-4 text-wood-600 focus:ring-wood-500 border-slate-300">
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                ينقل الزائر إلى صفحة تفصيلية مستقلة خاصة بكل مشروع تحتوي على الوصف المعماري، نوع الخشب، المقاسات، بيانات العميل، وكتالوج الـ PDF إن وجد.
+                            </p>
+                        </label>
+                    </div>
+                </div>
+
+                <hr class="border-slate-100">
+
+                <!-- 2. Homepage Settings Grid -->
+                <div>
+                    <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-house-laptop text-wood-600"></i>
+                        <span>تخصيص معرض المشاريع في الصفحة الرئيسية (Homepage Gallery)</span>
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Count -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2" for="homepage_portfolio_count">
+                                عدد العناصر المعروضة بالرئيسية
+                            </label>
+                            <select name="homepage_portfolio_count" id="homepage_portfolio_count" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:border-wood-500 focus:ring-1 focus:ring-wood-500 transition">
+                                @php
+                                    $currentCount = (int)($allSettings['homepage_portfolio_count']->value ?? 8);
+                                @endphp
+                                <option value="4" {{ $currentCount == 4 ? 'selected' : '' }}>4 مشاريع / صور</option>
+                                <option value="6" {{ $currentCount == 6 ? 'selected' : '' }}>6 مشاريع / صور</option>
+                                <option value="8" {{ $currentCount == 8 ? 'selected' : '' }}>8 مشاريع / صور (افتراضي)</option>
+                                <option value="12" {{ $currentCount == 12 ? 'selected' : '' }}>12 مشروع / صورة</option>
+                                <option value="16" {{ $currentCount == 16 ? 'selected' : '' }}>16 مشروع / صورة</option>
+                                <option value="24" {{ $currentCount == 24 ? 'selected' : '' }}>24 مشروع / صورة</option>
+                                <option value="0" {{ $currentCount == 0 ? 'selected' : '' }}>عرض كافة المشاريع المتاحة</option>
+                            </select>
+                            <p class="text-[11px] text-slate-400 mt-1">يحدد الحد الأقصى للمشاريع الظاهرة في قسم المعرض بالرئيسية.</p>
+                        </div>
+
+                        <!-- Source -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2" for="homepage_portfolio_source">
+                                مصدر المشاريع في الرئيسية
+                            </label>
+                            @php
+                                $currentSource = $allSettings['homepage_portfolio_source']->value ?? 'featured';
+                            @endphp
+                            <select name="homepage_portfolio_source" id="homepage_portfolio_source" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:border-wood-500 focus:ring-1 focus:ring-wood-500 transition">
+                                <option value="featured" {{ $currentSource === 'featured' ? 'selected' : '' }}>المشاريع المميزة فقط (Featured Projects)</option>
+                                <option value="latest" {{ $currentSource === 'latest' ? 'selected' : '' }}>أحدث المشاريع المضافة (Latest Projects)</option>
+                                <option value="all" {{ $currentSource === 'all' ? 'selected' : '' }}>جميع المشاريع حسب ترتيبها (All Projects)</option>
+                            </select>
+                            <p class="text-[11px] text-slate-400 mt-1">اختيار معيار تصفية المشاريع التي تُعرض على الصفحة الرئيسية.</p>
+                        </div>
+
+                        <!-- Layout -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2" for="homepage_portfolio_layout">
+                                تنسيق وتوزيع المعرض
+                            </label>
+                            @php
+                                $currentLayout = $allSettings['homepage_portfolio_layout']->value ?? 'grid';
+                            @endphp
+                            <select name="homepage_portfolio_layout" id="homepage_portfolio_layout" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:border-wood-500 focus:ring-1 focus:ring-wood-500 transition">
+                                <option value="grid" {{ $currentLayout === 'grid' ? 'selected' : '' }}>شبكة صور متوازنة (Modern Grid)</option>
+                                <option value="masonry" {{ $currentLayout === 'masonry' ? 'selected' : '' }}>معرض صور ديناميكي (Dynamic Masonry)</option>
+                            </select>
+                            <p class="text-[11px] text-slate-400 mt-1">طريقة ترتيب البطاقات والصور في واجهة العرض.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-slate-100">
+
+                <!-- 3. Quick Entry Settings -->
+                <div class="space-y-4">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-bolt text-gold-500"></i>
+                        <span>تسهيل إضافة المشاريع (Quick Gallery Upload)</span>
+                    </h3>
+
+                    @php
+                        $quickModeEnabled = ($allSettings['portfolio_quick_mode_enabled']->value ?? '1') == '1';
+                    @endphp
+
+                    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-200/80">
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-800">تفعيل تبويب الإضافة السريعة كمعرض صور افتراضياً</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                عند إضافة مشروع جديد، يظهر نموذج مبسط يحتوي فقط على (اسم المشروع + منطقة رفع الصور المتعددة بالسحب والإفلات) دون إجبار المشرف على إدخال باقي التفاصيل.
+                            </p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="portfolio_quick_mode_enabled" value="1" {{ $quickModeEnabled ? 'checked' : '' }} class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-wood-600"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex justify-end pt-4 border-t border-slate-100">
+                    <button type="submit" class="px-8 py-2.5 rounded-xl bg-wood-600 hover:bg-wood-700 text-white text-xs font-bold shadow-lg shadow-wood-600/30 transition flex items-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>حفظ إعدادات المعرض والمشاريع</span>
                     </button>
                 </div>
             </div>

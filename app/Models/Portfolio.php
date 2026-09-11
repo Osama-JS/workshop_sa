@@ -75,4 +75,22 @@ class Portfolio extends Model
         }
         return asset('images/default-portfolio.jpg');
     }
+
+    public function getAllImagesUrlsAttribute(): array
+    {
+        $urls = [];
+        if ($this->main_image) {
+            $urls[] = $this->main_image_url;
+        }
+        foreach ($this->images as $img) {
+            $url = $img->url;
+            if (!in_array($url, $urls)) {
+                $urls[] = $url;
+            }
+        }
+        if (empty($urls)) {
+            $urls[] = asset('images/default-portfolio.jpg');
+        }
+        return $urls;
+    }
 }

@@ -275,4 +275,54 @@ class ContentManagementTest extends TestCase
         $res->assertRedirect(route('admin.testimonials.index'));
         $this->assertDatabaseHas('testimonials', ['client_name_ar' => 'سلطان القحطاني', 'rating' => 5]);
     }
+
+    public function test_portfolio_quick_gallery_mode_and_settings(): void
+    {
+        Storage::fake('public');
+        $admin = $this->getSuperAdmin();
+
+        // 1. Quick create: title_ar + gallery images only
+        $res = $this->actingAs($admin)->post(route('admin.portfolios.store'), [
+            'title_ar' => 'مشروع سريع كمعرض صور فقط',
+            'gallery_images' => [
+                UploadedFile::fake()->image('quick1.jpg'),
+                UploadedFile::fake()->image('quick2.jpg'),
+            ],
+            'is_active' => '1',
+            'is_featured' => '1',
+        ]);
+
+        $res->assertRedirect(route('admin.portfolios.index'));
+        $this->assertDatabaseHas('portfolios', [
+            'title_ar' => 'مشروع سريع كمعرض صور فقط',
+        ]);
+
+        $portfolio = Portfolio::where('title_ar', 'مشروع سريع كمعرض صور فقط')->first();
+        $this->assertNotNull($portfolio->main_image);
+        $this->assertCount(2, $portfolio->images);
+        $this->assertNotEmpty($portfolio->all_images_urls);
+
+        // 2. Update Settings for Portfolio & Gallery
+        $settingsRes = $this->actingAs($admin)->put(route('admin.settings.update'), [
+            'group' => 'portfolio',
+            'portfolio_display_mode' => 'gallery_only',
+            'homepage_portfolio_count' => '6',
+            'homepage_portfolio_source' => 'latest',
+            'homepage_portfolio_layout' => 'grid',
+        ]);
+        $settingsRes->assertRedirect();
+
+        $this->assertEquals('gallery_only', \App\Models\Setting::get('portfolio_display_mode'));
+        $this->assertEquals('6', \App\Models\Setting::get('homepage_portfolio_count'));
+
+        // 3. Frontend Home & Portfolio Index Page Test
+        $homeRes = $this->get(route('home'));
+        $homeRes->assertStatus(200);
+        $homeRes->assertSee('مشروع سريع كمعرض صور فقط');
+
+        $portfolioIndexRes = $this->get(route('portfolio.index'));
+        $portfolioIndexRes->assertStatus(200);
+        $portfolioIndexRes->assertSee('مشروع سريع كمعرض صور فقط');
+    }
 }
+
