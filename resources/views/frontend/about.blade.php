@@ -94,7 +94,7 @@
             <!-- Right Visual Card -->
             <div class="lg:col-span-5 relative">
                 <div class="relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl group">
-                    <img src="{{ $aboutImgUrl }}" alt="About Artisan Workshop" class="w-full h-[420px] object-cover group-hover:scale-105 transition-transform duration-700">
+                    <img src="{{ $aboutImgUrl }}" alt="{{ $aboutTitle }}" loading="lazy" decoding="async" class="w-full h-[420px] object-cover group-hover:scale-105 transition-transform duration-700">
                     <div class="absolute inset-0 bg-gradient-to-t from-dark-950/80 via-transparent to-transparent"></div>
                     
                     <!-- Floating Badge -->
@@ -128,7 +128,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <!-- Left Image -->
             <div class="order-2 lg:order-1 rounded-3xl overflow-hidden border border-white/10 shadow-2xl relative group">
-                <img src="{{ $storyImgUrl }}" alt="Our Story" class="w-full h-96 sm:h-[420px] object-cover group-hover:scale-105 transition-transform duration-700">
+                <img src="{{ $storyImgUrl }}" alt="{{ $storyTitle }}" loading="lazy" decoding="async" class="w-full h-96 sm:h-[420px] object-cover group-hover:scale-105 transition-transform duration-700">
                 <div class="absolute inset-0 bg-gradient-to-t from-dark-950/70 via-transparent to-transparent"></div>
             </div>
 

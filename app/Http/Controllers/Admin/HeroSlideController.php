@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\HeroSlide;
+use App\Services\ImageOptimizerService;
 use Illuminate\Http\Request;
 
 class HeroSlideController extends Controller
@@ -57,7 +58,7 @@ class HeroSlideController extends Controller
         ];
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('hero_slides', 'public');
+            $path = app(ImageOptimizerService::class)->storeAsWebp($request->file('image'), 'hero_slides', 1920);
             $data['image'] = $path;
         }
 
@@ -109,7 +110,7 @@ class HeroSlideController extends Controller
         ];
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('hero_slides', 'public');
+            $path = app(ImageOptimizerService::class)->storeAsWebp($request->file('image'), 'hero_slides', 1920);
             $data['image'] = $path;
         }
 

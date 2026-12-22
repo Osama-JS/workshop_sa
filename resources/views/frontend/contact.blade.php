@@ -10,7 +10,7 @@
             {{ app()->getLocale() === 'ar' ? 'نحن هنا لخدمتكم' : 'Get in Touch' }}
         </span>
         <h1 class="text-3xl sm:text-5xl font-black text-white">
-            {{ app()->getLocale() === 'ar' ? 'تواصل مع ورشة أرتيزان' : 'Contact Our Workshop' }}
+            {{ app()->getLocale() === 'ar' ? 'تواصل مع ' . \App\Models\Setting::get('site_name_ar', 'ورشتنا') : 'Contact ' . \App\Models\Setting::get('site_name_en', 'Our Workshop') }}
         </h1>
         <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto">
             {{ app()->getLocale() === 'ar' ? 'يسعدنا استقبال استفساراتكم وزيارتكم في مقر ورشتنا، أو التواصل المباشر عبر الهاتف والواتساب.' : 'We are delighted to receive your inquiries and welcome you at our workshop.' }}
@@ -28,7 +28,8 @@
                     <i class="fa-solid fa-phone"></i>
                 </div>
                 <h4 class="font-bold text-white text-sm">{{ app()->getLocale() === 'ar' ? 'الهاتف المباشر' : 'Phone' }}</h4>
-                <p class="text-xs text-slate-400" dir="ltr">{{ \App\Models\Setting::get('phone', '+966 50 000 0000') }}</p>
+                @php $cPhone = \App\Models\Setting::get('contact_phone') ?: \App\Models\Setting::get('phone'); @endphp
+                <p class="text-xs text-slate-400" dir="ltr">{{ $cPhone }}</p>
             </div>
 
             <!-- WhatsApp -->
@@ -37,7 +38,8 @@
                     <i class="fa-brands fa-whatsapp"></i>
                 </div>
                 <h4 class="font-bold text-white text-sm">{{ app()->getLocale() === 'ar' ? 'واتساب مباشر' : 'WhatsApp' }}</h4>
-                <p class="text-xs text-slate-400" dir="ltr">{{ \App\Models\Setting::get('whatsapp', '+966 50 000 0000') }}</p>
+                @php $cWa = \App\Models\Setting::get('contact_whatsapp') ?: \App\Models\Setting::get('whatsapp') ?: $cPhone; @endphp
+                <p class="text-xs text-slate-400" dir="ltr">{{ $cWa }}</p>
             </div>
 
             <!-- Email -->
@@ -46,7 +48,8 @@
                     <i class="fa-solid fa-envelope"></i>
                 </div>
                 <h4 class="font-bold text-white text-sm">{{ app()->getLocale() === 'ar' ? 'البريد الرسمي' : 'Email' }}</h4>
-                <p class="text-xs text-slate-400 truncate">{{ \App\Models\Setting::get('email', 'info@artisanwood.sa') }}</p>
+                @php $cEmail = \App\Models\Setting::get('contact_email') ?: \App\Models\Setting::get('email'); @endphp
+                <p class="text-xs text-slate-400 truncate">{{ $cEmail }}</p>
             </div>
 
             <!-- Working Hours -->
@@ -144,13 +147,13 @@
                         <span>{{ app()->getLocale() === 'ar' ? 'مقر الورشة والمعرض' : 'Workshop Location' }}</span>
                     </h3>
                     <p class="text-xs text-slate-300 leading-relaxed">
-                        {{ \App\Models\Setting::get('address_' . app()->getLocale(), 'المملكة العربية السعودية - الرياض - المنطقة الصناعية') }}
+                        {{ \App\Models\Setting::get('contact_address_' . app()->getLocale()) ?: \App\Models\Setting::get('address_' . app()->getLocale()) }}
                     </p>
                 </div>
 
                 <!-- Google Maps Embed Card -->
                 <div class="rounded-3xl overflow-hidden border border-white/10 shadow-2xl h-96 bg-dark-950">
-                    @if($map = \App\Models\Setting::get('google_maps_code'))
+                    @if($map = (\App\Models\Setting::get('google_maps_embed') ?: \App\Models\Setting::get('google_maps_code')))
                         {!! $map !!}
                     @else
                         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d231940.67204481024!2d46.73858085!3d24.7253981!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e2f03890d48939b%3A0x7ff9f410381bc7b!2sRiyadh%20Saudi%20Arabia!5e0!3m2!1sen!2ssa!4v1690000000000!5m2!1sen!2ssa" class="w-full h-full border-0" allowfullscreen="" loading="lazy"></iframe>

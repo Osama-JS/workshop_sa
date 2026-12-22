@@ -46,7 +46,7 @@
                              onclick="openPortfolioPagePhoto({{ $photoIndex }})">
 
                             <div class="h-64 relative overflow-hidden bg-dark-950">
-                                <img src="{{ $photo['image_url'] }}" alt="{{ $photo['project_title'] }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                <img src="{{ $photo['image_url'] }}" alt="{{ $photo['project_title'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                                 <div class="absolute inset-0 bg-gradient-to-t from-dark-950/90 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
 
                                 <!-- Hover Overlay with Zoom Icon & Title -->
@@ -100,7 +100,7 @@
                     <div class="portfolio-grid-item glass-card rounded-3xl overflow-hidden group hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between w-full md:w-[calc(50%-1.25rem)] lg:w-[calc(33.333%-1.5rem)] max-w-sm" data-project-id="{{ $item->id }}">
                         <div>
                             <div class="h-64 relative overflow-hidden bg-dark-950 cursor-pointer" onclick="window.location.href='{{ route('portfolio.show', $item->slug) }}'">
-                                <img src="{{ $item->main_image_url }}" alt="{{ $item->title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                <img src="{{ $item->main_image_url }}" alt="{{ $item->image_alt }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                                 <div class="absolute inset-0 bg-gradient-to-t from-dark-950/85 via-transparent to-transparent"></div>
 
                                 <div class="absolute bottom-3 inset-x-3 flex items-center justify-between z-10 pointer-events-none">

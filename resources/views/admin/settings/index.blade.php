@@ -574,6 +574,46 @@
                         placeholder="<iframe src='https://www.google.com/maps/embed?...'></iframe>">{{ $allSettings['google_maps_embed']->value ?? '' }}</textarea>
                 </div>
 
+                <!-- Geo Coordinates for LocalBusiness Schema -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 p-4 bg-slate-50/80 rounded-2xl border border-slate-200/70">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="geo_latitude">
+                            <i class="fa-solid fa-location-crosshairs text-wood-600 ml-1"></i> خط العرض (Latitude - للـ Schema)
+                        </label>
+                        <input type="text" id="geo_latitude" name="geo_latitude" value="{{ $allSettings['geo_latitude']->value ?? '' }}"
+                            class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-mono text-slate-800 focus:outline-none focus:border-wood-500 transition"
+                            placeholder="24.7136">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="geo_longitude">
+                            <i class="fa-solid fa-location-crosshairs text-wood-600 ml-1"></i> خط الطول (Longitude - للـ Schema)
+                        </label>
+                        <input type="text" id="geo_longitude" name="geo_longitude" value="{{ $allSettings['geo_longitude']->value ?? '' }}"
+                            class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-mono text-slate-800 focus:outline-none focus:border-wood-500 transition"
+                            placeholder="46.6753">
+                    </div>
+                </div>
+
+                <!-- WhatsApp Default Ready Message -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="whatsapp_default_msg_ar">
+                            <i class="fa-brands fa-whatsapp text-emerald-600 ml-1"></i> رسالة الواتساب الجاهزة (بالعربي)
+                        </label>
+                        <textarea id="whatsapp_default_msg_ar" name="whatsapp_default_msg_ar" rows="2"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-wood-500 transition"
+                            placeholder="مرحباً، أود الاستفسار عن تفصيل أعمال خشبية مخصصة">{{ $allSettings['whatsapp_default_msg_ar']->value ?? '' }}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="whatsapp_default_msg_en">
+                            <i class="fa-brands fa-whatsapp text-emerald-600 ml-1"></i> رسالة الواتساب الجاهزة (بالإنجليزي)
+                        </label>
+                        <textarea id="whatsapp_default_msg_en" name="whatsapp_default_msg_en" rows="2"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-wood-500 transition"
+                            placeholder="Hello, I would like to inquire about custom woodwork">{{ $allSettings['whatsapp_default_msg_en']->value ?? '' }}</textarea>
+                    </div>
+                </div>
+
                 <div class="flex justify-end pt-2">
                     <button type="submit" class="px-8 py-2.5 rounded-xl bg-wood-600 hover:bg-wood-700 text-white text-xs font-bold shadow-lg shadow-wood-600/30 transition">
                         <i class="fa-solid fa-floppy-disk ml-1"></i> {{ __('admin.save') }}
@@ -914,6 +954,59 @@
                 </div>
             </div>
         </form>
+
+        <!-- Sitemap XML Generator & Download Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-sitemap text-wood-600"></i>
+                        <span>خريطة الموقع (sitemap.xml)</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">إنشاء وتحديث ملف خريطة الموقع المتوافق مع Google ووسوم hreflang (عربي/إنجليزي) وتحميله مباشرة.</p>
+                </div>
+                <a href="{{ url('/sitemap.xml') }}" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold text-wood-600 hover:text-wood-700">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span>معاينة sitemap.xml</span>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <span class="text-slate-500 block mb-1">حالة الملف المحفوظ</span>
+                    <span class="font-bold {{ ($sitemapInfo['exists'] ?? false) ? 'text-emerald-600' : 'text-amber-600' }}">
+                        {{ ($sitemapInfo['exists'] ?? false) ? 'موجود ومحدّث' : 'ديناميكي (لم يُنشأ ملف ثابت بعد)' }}
+                    </span>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <span class="text-slate-500 block mb-1">آخر تحديث</span>
+                    <span class="font-mono font-bold text-slate-800" dir="ltr">
+                        {{ $sitemapInfo['updated_at'] ?? ($allSettings['sitemap_last_generated_at']->value ?? '—') }}
+                    </span>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <span class="text-slate-500 block mb-1">عدد الروابط</span>
+                    <span class="font-mono font-bold text-slate-800">
+                        {{ $allSettings['sitemap_url_count']->value ?? '—' }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+                <form method="POST" action="{{ route('admin.settings.sitemap.generate') }}">
+                    @csrf
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-wood-600 hover:bg-wood-700 text-white text-xs font-bold shadow-md shadow-wood-600/20 transition inline-flex items-center gap-2">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>إنشاء / تحديث خريطة الموقع</span>
+                    </button>
+                </form>
+
+                <a href="{{ route('admin.settings.sitemap.download') }}" class="px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition inline-flex items-center gap-2">
+                    <i class="fa-solid fa-download"></i>
+                    <span>تحميل sitemap.xml</span>
+                </a>
+            </div>
+        </div>
     </div>
 
     <!-- TAB 6: SMTP & MAIL SETTINGS -->

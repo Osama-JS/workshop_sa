@@ -1,7 +1,5 @@
 @extends('frontend.layouts.app')
 
-@section('title', \App\Models\Setting::get('site_name_' . app()->getLocale(), 'أرتيزان للأعمال الخشبية الفاخرة'))
-
 @section('content')
 
 <!-- ==========================================
@@ -55,7 +53,7 @@
             @php
                 $staticImg = $heroStaticImage ? storage_asset($heroStaticImage) : 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1920&q=80';
             @endphp
-            <img src="{{ $staticImg }}" class="w-full h-full object-cover opacity-50">
+            <img src="{{ $staticImg }}" alt="{{ \App\Models\Setting::get('site_name_' . app()->getLocale()) }}" fetchpriority="high" class="w-full h-full object-cover opacity-50">
             <div class="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/70 to-dark-950/90"></div>
         </div>
 
@@ -91,7 +89,7 @@
             @foreach($heroSlides as $index => $slide)
                 <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out {{ $index === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none' }}" data-slide-index="{{ $index }}">
                     <!-- Background Image with subtle zoom -->
-                    <img src="{{ $slide->image_url }}" alt="{{ $slide->title }}" class="slide-img w-full h-full object-cover scale-100 transition-transform duration-10000 ease-out">
+                    <img src="{{ $slide->image_url }}" alt="{{ $slide->title }}" @if($index === 0) fetchpriority="high" @else loading="lazy" decoding="async" @endif class="slide-img w-full h-full object-cover scale-100 transition-transform duration-10000 ease-out">
                     <div class="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/60 to-dark-950/80"></div>
                     <div class="absolute inset-0 bg-dark-950/40"></div>
 
@@ -105,9 +103,15 @@
                                 </span>
                             @endif
 
-                            <h2 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight drop-shadow-lg">
-                                {{ $slide->title }}
-                            </h2>
+                            @if($index === 0)
+                                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight drop-shadow-lg">
+                                    {{ $slide->title }}
+                                </h1>
+                            @else
+                                <h2 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight drop-shadow-lg">
+                                    {{ $slide->title }}
+                                </h2>
+                            @endif
 
                             @if($slide->description)
                                 <p class="text-sm sm:text-base lg:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed drop-shadow-md">
@@ -195,7 +199,7 @@
                     @php
                         $aboutImg = $story?->image ? storage_asset($story->image) : 'https://images.unsplash.com/photo-1540518614846-7ede433c4b13?auto=format&fit=crop&w=1000&q=80';
                     @endphp
-                    <img src="{{ $aboutImg }}" alt="About Artisan Wood" class="w-full h-80 object-cover">
+                    <img src="{{ $aboutImg }}" alt="{{ $story?->title ?: \App\Models\Setting::get('site_name_' . app()->getLocale()) }}" loading="lazy" decoding="async" class="w-full h-80 object-cover">
                     <div class="absolute inset-0 bg-gradient-to-t from-dark-950 via-transparent to-transparent"></div>
                 </div>
 
@@ -345,7 +349,7 @@
                              onclick="openHomeGalleryPhoto({{ $photoIndex }})">
                             
                             <div class="h-60 relative overflow-hidden bg-dark-950">
-                                <img src="{{ $photo['image_url'] }}" alt="{{ $photo['project_title'] }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                <img src="{{ $photo['image_url'] }}" alt="{{ $photo['project_title'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                                 <div class="absolute inset-0 bg-gradient-to-t from-dark-950/90 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
 
                                 <!-- Hover Overlay with Zoom Icon & Title -->
@@ -398,7 +402,7 @@
                         <div class="gallery-grid-item glass-card rounded-2xl overflow-hidden group hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between w-full sm:w-[calc(50%-0.85rem)] lg:w-[calc(25%-1.25rem)] max-w-sm" data-project-id="{{ $item->id }}">
                             <div>
                                 <div class="h-52 relative overflow-hidden bg-dark-900 cursor-pointer" onclick="window.location.href='{{ route('portfolio.show', $item->slug) }}'">
-                                    <img src="{{ $item->main_image_url }}" alt="{{ $item->title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                    <img src="{{ $item->main_image_url }}" alt="{{ $item->image_alt }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                                     <div class="absolute inset-0 bg-gradient-to-t from-dark-950/80 via-transparent to-transparent"></div>
 
                                     <div class="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between z-10 pointer-events-none">
@@ -597,15 +601,15 @@
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
-            @if($wa = \App\Models\Setting::get('whatsapp'))
-                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $wa) }}?text={{ urlencode(app()->getLocale() === 'ar' ? 'مرحباً، أود إرسال مخططات وطلب تسعيرة لتفصيل أعمال خشبية' : 'Hello, I want to send blueprints and request a quote for woodwork') }}" target="_blank"
+            @if($wa = (\App\Models\Setting::get('contact_whatsapp') ?: \App\Models\Setting::get('whatsapp')))
+                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $wa) }}?text={{ urlencode(\App\Models\Setting::get('whatsapp_default_msg_' . app()->getLocale()) ?: (app()->getLocale() === 'ar' ? 'مرحباً، أود إرسال مخططات وطلب تسعيرة لتفصيل أعمال خشبية' : 'Hello, I want to send blueprints and request a quote for woodwork')) }}" target="_blank"
                     class="px-8 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-xl shadow-emerald-600/30 transition flex items-center gap-2.5">
                     <i class="fa-brands fa-whatsapp text-lg"></i>
                     <span>{{ app()->getLocale() === 'ar' ? 'تواصل عبر واتساب مباشرة' : 'Instant WhatsApp Quote' }}</span>
                 </a>
             @endif
 
-            @if($phone = \App\Models\Setting::get('phone'))
+            @if($phone = (\App\Models\Setting::get('contact_phone') ?: \App\Models\Setting::get('phone')))
                 <a href="tel:{{ $phone }}" class="px-8 py-4 rounded-2xl glass-card text-white hover:bg-white/10 font-bold text-sm border border-white/20 transition flex items-center gap-2.5">
                     <i class="fa-solid fa-phone text-gold-400"></i>
                     <span>{{ app()->getLocale() === 'ar' ? 'اتصال هاتفي مباشر' : 'Call Directly' }}</span>
@@ -614,6 +618,64 @@
         </div>
     </div>
 </section>
+
+<!-- ==========================================
+     7. FAQ SECTION & FAQPage Schema (SEO)
+     ========================================== -->
+@if(isset($faqs) && $faqs->count() > 0)
+    @php
+        $faqEntities = [];
+        foreach ($faqs as $faq) {
+            $q = app()->getLocale() === 'ar' ? $faq->question_ar : ($faq->question_en ?: $faq->question_ar);
+            $a = app()->getLocale() === 'ar' ? $faq->answer_ar : ($faq->answer_en ?: $faq->answer_ar);
+            if ($q && $a) {
+                $faqEntities[] = [
+                    '@type' => 'Question',
+                    'name' => $q,
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text' => strip_tags($a),
+                    ],
+                ];
+            }
+        }
+    @endphp
+    @if(!empty($faqEntities))
+        @push('schema')
+            <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $faqEntities], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+        @endpush
+        <section id="faq" class="py-20 bg-dark-900 border-t border-white/5">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-10">
+                <div class="text-center space-y-3">
+                    <span class="text-xs font-bold uppercase tracking-widest text-gold-500 block">
+                        {{ app()->getLocale() === 'ar' ? 'إجابات واضحة' : 'Clear Answers' }}
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white">
+                        {{ app()->getLocale() === 'ar' ? 'الأسئلة الشائعة' : 'Frequently Asked Questions' }}
+                    </h2>
+                    <div class="w-16 h-1 bg-gold-500 mx-auto rounded-full"></div>
+                </div>
+                <div class="space-y-3">
+                    @foreach($faqs as $faq)
+                        @php
+                            $fq = app()->getLocale() === 'ar' ? $faq->question_ar : ($faq->question_en ?: $faq->question_ar);
+                            $fa = app()->getLocale() === 'ar' ? $faq->answer_ar : ($faq->answer_en ?: $faq->answer_ar);
+                        @endphp
+                        <details class="glass-card rounded-2xl p-5 group border border-white/10">
+                            <summary class="cursor-pointer list-none flex items-center justify-between gap-4 text-sm sm:text-base font-bold text-white">
+                                <span>{{ $fq }}</span>
+                                <i class="fa-solid fa-chevron-down text-gold-400 text-xs transition-transform group-open:rotate-180 shrink-0"></i>
+                            </summary>
+                            <div class="mt-3 pt-3 border-t border-white/10 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                {{ $fa }}
+                            </div>
+                        </details>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+@endif
 
 @endsection
 

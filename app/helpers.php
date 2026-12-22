@@ -41,3 +41,43 @@ if (!function_exists('storage_asset')) {
         return asset('storage/' . $clean);
     }
 }
+
+if (!function_exists('localized_url')) {
+    /**
+     * Build the equivalent Arabic (root) or English (/en/...) URL for the given path or current request.
+     */
+    function localized_url(string $locale, ?string $path = null): string
+    {
+        $locale = in_array($locale, ['ar', 'en']) ? $locale : 'ar';
+        $rawPath = $path !== null ? $path : request()->path();
+        $trimmed = trim($rawPath, '/');
+
+        // Strip leading /en segment if present
+        if ($trimmed === 'en') {
+            $basePath = '';
+        } elseif (str_starts_with($trimmed, 'en/')) {
+            $basePath = substr($trimmed, 3);
+        } else {
+            $basePath = $trimmed;
+        }
+
+        if ($locale === 'en') {
+            return url($basePath === '' ? 'en' : 'en/' . $basePath);
+        }
+
+        return url($basePath === '' ? '/' : $basePath);
+    }
+}
+
+if (!function_exists('localized_route')) {
+    /**
+     * Generate a URL for the current locale's route (en.* for English, base name for Arabic).
+     */
+    function localized_route(string $name, mixed $parameters = [], bool $absolute = true): string
+    {
+        if (app()->getLocale() === 'en' && \Illuminate\Support\Facades\Route::has('en.' . $name)) {
+            return route('en.' . $name, $parameters, $absolute);
+        }
+        return route($name, $parameters, $absolute);
+    }
+}

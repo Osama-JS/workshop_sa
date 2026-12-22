@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Portfolio;
 use App\Models\Service;
 use App\Models\Setting;
+use App\Models\SlugRedirect;
 use Illuminate\Http\Request;
 
 class ServiceController extends Controller
@@ -18,7 +19,17 @@ class ServiceController extends Controller
 
     public function show($slug)
     {
-        $service = Service::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $service = Service::where('slug', $slug)->where('is_active', true)->first();
+
+        if (!$service) {
+            $redirect = SlugRedirect::where('entity_type', 'service')
+                ->where('old_slug', $slug)
+                ->first();
+            if ($redirect) {
+                return redirect()->to(localized_route('services.show', $redirect->new_slug), $redirect->status_code ?: 301);
+            }
+            abort(404);
+        }
         
         // Get all active portfolios related to this specific service
         $relatedPortfolios = Portfolio::where('service_id', $service->id)

@@ -20,6 +20,8 @@ class Portfolio extends Model
         'completion_date',
         'location',
         'main_image',
+        'image_alt_ar',
+        'image_alt_en',
         'video_url',
         'is_featured',
         'is_active',
@@ -66,6 +68,14 @@ class Portfolio extends Model
     public function getDescriptionAttribute(): ?string
     {
         return app()->getLocale() === 'ar' ? $this->description_ar : ($this->description_en ?: $this->description_ar);
+    }
+
+    public function getImageAltAttribute(): string
+    {
+        $alt = app()->getLocale() === 'ar'
+            ? ($this->image_alt_ar ?: $this->title_ar)
+            : ($this->image_alt_en ?: $this->title_en ?: $this->image_alt_ar ?: $this->title_ar);
+        return (string) $alt;
     }
 
     public function getMainImageUrlAttribute(): string

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Service;
+use App\Models\SlugRedirect;
+use App\Services\ImageOptimizerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -48,6 +50,8 @@ class ServiceController extends Controller
             'content_en' => ['nullable', 'string'],
             'icon' => ['nullable', 'string', 'max:50'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
+            'image_alt_ar' => ['nullable', 'string', 'max:255'],
+            'image_alt_en' => ['nullable', 'string', 'max:255'],
             'is_active' => ['boolean'],
             'is_featured' => ['boolean'],
             'sort_order' => ['nullable', 'integer'],
@@ -73,13 +77,15 @@ class ServiceController extends Controller
             'content_ar' => $validated['content_ar'] ?? null,
             'content_en' => $validated['content_en'] ?? null,
             'icon' => $validated['icon'] ?? 'tree',
+            'image_alt_ar' => $validated['image_alt_ar'] ?? null,
+            'image_alt_en' => $validated['image_alt_en'] ?? null,
             'is_active' => $request->boolean('is_active', true),
             'is_featured' => $request->boolean('is_featured', false),
             'sort_order' => $validated['sort_order'] ?? 0,
         ];
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('services', 'public');
+            $path = app(ImageOptimizerService::class)->storeAsWebp($request->file('image'), 'services');
             $data['image'] = $path;
         }
 
@@ -105,6 +111,8 @@ class ServiceController extends Controller
             'content_en' => ['nullable', 'string'],
             'icon' => ['nullable', 'string', 'max:50'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
+            'image_alt_ar' => ['nullable', 'string', 'max:255'],
+            'image_alt_en' => ['nullable', 'string', 'max:255'],
             'is_active' => ['boolean'],
             'is_featured' => ['boolean'],
             'sort_order' => ['nullable', 'integer'],
@@ -118,17 +126,21 @@ class ServiceController extends Controller
             'content_ar' => $validated['content_ar'] ?? null,
             'content_en' => $validated['content_en'] ?? null,
             'icon' => $validated['icon'] ?? $service->icon,
+            'image_alt_ar' => $validated['image_alt_ar'] ?? null,
+            'image_alt_en' => $validated['image_alt_en'] ?? null,
             'is_active' => $request->boolean('is_active'),
             'is_featured' => $request->boolean('is_featured'),
             'sort_order' => $validated['sort_order'] ?? 0,
         ];
 
-        if (!empty($validated['slug']) && $validated['slug'] !== $service->slug) {
-            $data['slug'] = Str::slug($validated['slug']);
+        if (!empty($validated['slug']) && Str::slug($validated['slug']) !== $service->slug) {
+            $newSlug = Str::slug($validated['slug']);
+            SlugRedirect::record('service', $service->slug, $newSlug, 301);
+            $data['slug'] = $newSlug;
         }
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('services', 'public');
+            $path = app(ImageOptimizerService::class)->storeAsWebp($request->file('image'), 'services');
             $data['image'] = $path;
         }
 

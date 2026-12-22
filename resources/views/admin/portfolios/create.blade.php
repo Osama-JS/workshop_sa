@@ -130,6 +130,26 @@
             </div>
         </div>
 
+        <!-- Image Alt Text (SEO) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-slate-100">
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="image_alt_ar">
+                    وصف الصورة لمحركات البحث Alt (بالعربي - اختياري)
+                </label>
+                <input type="text" id="image_alt_ar" name="image_alt_ar" value="{{ old('image_alt_ar') }}"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-wood-500 transition"
+                    placeholder="يُستخدم اسم المشروع تلقائياً إذا تُرك فارغاً">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="image_alt_en">
+                    وصف الصورة لمحركات البحث Alt (بالإنجليزي - اختياري)
+                </label>
+                <input type="text" id="image_alt_en" name="image_alt_en" value="{{ old('image_alt_en') }}"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-wood-500 transition"
+                    placeholder="Uses project title automatically if left empty">
+            </div>
+        </div>
+
         <!-- Quick Toggles -->
         <div class="flex flex-wrap items-center gap-6 pt-3 border-t border-slate-100">
             <label class="flex items-center gap-2.5 cursor-pointer select-none">

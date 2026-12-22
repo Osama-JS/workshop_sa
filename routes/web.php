@@ -100,6 +100,20 @@ Route::get('/custom-order', [\App\Http\Controllers\Frontend\OrderController::cla
 Route::post('/custom-order', [\App\Http\Controllers\Frontend\OrderController::class, 'store'])->name('order.store')->middleware('throttle:10,1');
 Route::get('/order-tracking/{code?}', [\App\Http\Controllers\Frontend\OrderController::class, 'track'])->name('order.track');
 
+// Independent English Frontend Routes (/en/...) for SEO & hreflang
+Route::prefix('en')->name('en.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Frontend\HomeController::class, 'index'])->name('home');
+    Route::get('/services', [\App\Http\Controllers\Frontend\ServiceController::class, 'index'])->name('services.index');
+    Route::get('/services/{slug}', [\App\Http\Controllers\Frontend\ServiceController::class, 'show'])->name('services.show');
+    Route::get('/portfolio', [\App\Http\Controllers\Frontend\PortfolioController::class, 'index'])->name('portfolio.index');
+    Route::get('/portfolio/{slug}', [\App\Http\Controllers\Frontend\PortfolioController::class, 'show'])->name('portfolio.show');
+    Route::get('/about-us', [\App\Http\Controllers\Frontend\PageController::class, 'about'])->name('about');
+    Route::get('/page/{slug}', [\App\Http\Controllers\Frontend\PageController::class, 'show'])->name('page.show');
+    Route::get('/contact', [\App\Http\Controllers\Frontend\ContactController::class, 'index'])->name('contact');
+    Route::get('/custom-order', [\App\Http\Controllers\Frontend\OrderController::class, 'create'])->name('order.create');
+    Route::get('/order-tracking/{code?}', [\App\Http\Controllers\Frontend\OrderController::class, 'track'])->name('order.track');
+});
+
 // Public AI Assistant Chat Endpoints
 Route::get('/ai-chat/init', [\App\Http\Controllers\Frontend\AiChatController::class, 'init'])->name('ai.chat.init');
 Route::post('/ai-chat/send', [\App\Http\Controllers\Frontend\AiChatController::class, 'send'])->name('ai.chat.send')->middleware('throttle:30,1');
@@ -202,6 +216,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
             Route::put('settings', [SettingController::class, 'update'])->name('settings.update')->middleware('permission:settings.edit');
             Route::post('settings/send-test-mail', [SettingController::class, 'sendTestMail'])->name('settings.send-test-mail')->middleware('permission:settings.edit');
+            Route::post('settings/sitemap/generate', [SettingController::class, 'generateSitemap'])->name('settings.sitemap.generate')->middleware('permission:settings.edit');
+            Route::get('settings/sitemap/download', [SettingController::class, 'downloadSitemap'])->name('settings.sitemap.download');
         });
 
         // AI Assistant Knowledge Base, FAQs & Chat Logs

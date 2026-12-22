@@ -4,9 +4,11 @@
         ?? \App\Models\Setting::get('contact_phone') 
         ?? '+966501234567';
     $cleanWa = preg_replace('/[^0-9]/', '', $wa);
-    $defaultMsg = app()->getLocale() === 'ar' 
-        ? 'مرحباً ورشة أرتيزان، أود الاستفسار عن تفصيل أعمال خشبية مخصصة' 
-        : 'Hello Artisan Workshop, I would like to inquire about custom woodwork joinery';
+    $siteLabel = \App\Models\Setting::get('site_name_' . app()->getLocale(), 'أرتيزان');
+    $defaultMsg = \App\Models\Setting::get('whatsapp_default_msg_' . app()->getLocale())
+        ?: (app()->getLocale() === 'ar'
+            ? "مرحباً {$siteLabel}، أود الاستفسار عن تفصيل أعمال خشبية مخصصة"
+            : "Hello {$siteLabel}, I would like to inquire about custom woodwork joinery");
     $waUrl = "https://wa.me/{$cleanWa}?text=" . urlencode($defaultMsg);
 @endphp
 

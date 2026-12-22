@@ -20,6 +20,8 @@ class Service extends Model
         'content_en',
         'icon',
         'image',
+        'image_alt_ar',
+        'image_alt_en',
         'is_active',
         'is_featured',
         'sort_order',
@@ -54,6 +56,14 @@ class Service extends Model
     public function getContentAttribute(): ?string
     {
         return app()->getLocale() === 'ar' ? $this->content_ar : ($this->content_en ?: $this->content_ar);
+    }
+
+    public function getImageAltAttribute(): string
+    {
+        $alt = app()->getLocale() === 'ar'
+            ? ($this->image_alt_ar ?: $this->title_ar)
+            : ($this->image_alt_en ?: $this->title_en ?: $this->image_alt_ar ?: $this->title_ar);
+        return (string) $alt;
     }
 
     public function getImageUrlAttribute(): string

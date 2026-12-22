@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Portfolio;
 use App\Models\PortfolioAttachment;
 use App\Models\Service;
+use App\Models\SlugRedirect;
+use App\Services\ImageOptimizerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -57,6 +59,8 @@ class PortfolioController extends Controller
             'description_ar' => ['nullable', 'string'],
             'description_en' => ['nullable', 'string'],
             'video_url' => ['nullable', 'string', 'max:500'],
+            'image_alt_ar' => ['nullable', 'string', 'max:255'],
+            'image_alt_en' => ['nullable', 'string', 'max:255'],
             'main_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
             'gallery_images.*' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
             'pdf_documents.*' => ['nullable', 'mimes:pdf', 'max:10240'],
@@ -90,13 +94,15 @@ class PortfolioController extends Controller
             'description_ar' => $validated['description_ar'] ?? null,
             'description_en' => $validated['description_en'] ?? null,
             'video_url' => $validated['video_url'] ?? null,
+            'image_alt_ar' => $validated['image_alt_ar'] ?? null,
+            'image_alt_en' => $validated['image_alt_en'] ?? null,
             'is_active' => $request->boolean('is_active', true),
             'is_featured' => $request->boolean('is_featured', false),
             'sort_order' => $validated['sort_order'] ?? 0,
         ];
 
         if ($request->hasFile('main_image')) {
-            $path = $request->file('main_image')->store('portfolios', 'public');
+            $path = app(ImageOptimizerService::class)->storeAsWebp($request->file('main_image'), 'portfolios');
             $data['main_image'] = $path;
         }
 
@@ -104,9 +110,10 @@ class PortfolioController extends Controller
 
         // Upload Gallery Images
         if ($request->hasFile('gallery_images')) {
+            $optimizer = app(ImageOptimizerService::class);
             $isFirst = true;
             foreach ($request->file('gallery_images') as $img) {
-                $imgPath = $img->store('portfolios/gallery', 'public');
+                $imgPath = $optimizer->storeAsWebp($img, 'portfolios/gallery');
                 PortfolioAttachment::create([
                     'portfolio_id' => $portfolio->id,
                     'file_path' => $imgPath,
@@ -160,6 +167,8 @@ class PortfolioController extends Controller
             'description_ar' => ['nullable', 'string'],
             'description_en' => ['nullable', 'string'],
             'video_url' => ['nullable', 'string', 'max:500'],
+            'image_alt_ar' => ['nullable', 'string', 'max:255'],
+            'image_alt_en' => ['nullable', 'string', 'max:255'],
             'main_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
             'gallery_images.*' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
             'pdf_documents.*' => ['nullable', 'mimes:pdf', 'max:10240'],
@@ -180,17 +189,21 @@ class PortfolioController extends Controller
             'description_ar' => $validated['description_ar'] ?? null,
             'description_en' => $validated['description_en'] ?? null,
             'video_url' => $validated['video_url'] ?? null,
+            'image_alt_ar' => $validated['image_alt_ar'] ?? null,
+            'image_alt_en' => $validated['image_alt_en'] ?? null,
             'is_active' => $request->boolean('is_active'),
             'is_featured' => $request->boolean('is_featured'),
             'sort_order' => $validated['sort_order'] ?? 0,
         ];
 
-        if (!empty($validated['slug']) && $validated['slug'] !== $portfolio->slug) {
-            $data['slug'] = Str::slug($validated['slug']);
+        if (!empty($validated['slug']) && Str::slug($validated['slug']) !== $portfolio->slug) {
+            $newSlug = Str::slug($validated['slug']);
+            SlugRedirect::record('portfolio', $portfolio->slug, $newSlug, 301);
+            $data['slug'] = $newSlug;
         }
 
         if ($request->hasFile('main_image')) {
-            $path = $request->file('main_image')->store('portfolios', 'public');
+            $path = app(ImageOptimizerService::class)->storeAsWebp($request->file('main_image'), 'portfolios');
             $data['main_image'] = $path;
         }
 
@@ -198,8 +211,9 @@ class PortfolioController extends Controller
 
         // Upload new gallery images
         if ($request->hasFile('gallery_images')) {
+            $optimizer = app(ImageOptimizerService::class);
             foreach ($request->file('gallery_images') as $img) {
-                $imgPath = $img->store('portfolios/gallery', 'public');
+                $imgPath = $optimizer->storeAsWebp($img, 'portfolios/gallery');
                 PortfolioAttachment::create([
                     'portfolio_id' => $portfolio->id,
                     'file_path' => $imgPath,

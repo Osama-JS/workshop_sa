@@ -3,6 +3,31 @@
 @section('title', $service->title . ' - ' . \App\Models\Setting::get('site_name_' . app()->getLocale()))
 @section('meta_description', $service->short_desc ?: $service->title)
 
+@push('schema')
+@php
+    $serviceSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Service',
+        'name' => $service->title,
+        'description' => strip_tags($service->short_desc ?: $service->content ?: $service->title),
+        'url' => url()->current(),
+        'provider' => [
+            '@type' => 'HomeAndConstructionBusiness',
+            'name' => \App\Models\Setting::get('site_name_' . app()->getLocale()),
+            'url' => url('/'),
+        ],
+        'areaServed' => [
+            '@type' => 'Country',
+            'name' => 'Saudi Arabia',
+        ],
+    ];
+    if ($service->image) {
+        $serviceSchema['image'] = storage_asset($service->image);
+    }
+@endphp
+<script type="application/ld+json">{!! json_encode($serviceSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+@endpush
+
 @section('content')
 <!-- Service Banner Header -->
 <div class="py-20 bg-dark-950 border-b border-white/10 relative overflow-hidden">
@@ -31,7 +56,7 @@
                 <!-- Main Cover Image -->
                 @if($service->image)
                     <div class="rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
-                        <img src="{{ storage_asset($service->image) }}" alt="{{ $service->title }}" class="w-full max-h-[480px] object-cover">
+                        <img src="{{ storage_asset($service->image) }}" alt="{{ $service->image_alt }}" fetchpriority="high" class="w-full max-h-[480px] object-cover">
                     </div>
                 @endif
 
@@ -57,7 +82,7 @@
                             @foreach($serviceGalleryPhotos as $photoIdx => $photo)
                                 <div class="glass-card rounded-2xl overflow-hidden group hover:-translate-y-1.5 transition-all duration-300 cursor-pointer shadow-lg relative aspect-square"
                                      onclick="openServiceGalleryPhoto({{ $photoIdx }})">
-                                    <img src="{{ $photo['image_url'] }}" alt="{{ $photo['project_title'] }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                    <img src="{{ $photo['image_url'] }}" alt="{{ $photo['project_title'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                                     <div class="absolute inset-0 bg-gradient-to-t from-dark-950/90 via-transparent to-transparent opacity-75 group-hover:opacity-100 transition-opacity"></div>
 
                                     <!-- Hover Overlay -->
@@ -126,7 +151,7 @@
                     </div>
 
                     <div class="space-y-3">
-                        @if($wa = \App\Models\Setting::get('whatsapp'))
+                        @if($wa = (\App\Models\Setting::get('contact_whatsapp') ?: \App\Models\Setting::get('whatsapp')))
                             <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $wa) }}?text={{ urlencode(app()->getLocale() === 'ar' ? 'مرحباً، أود الاستفسار عن تفصيل: ' . $service->title : 'Hello, I want to inquire about: ' . $service->title) }}" target="_blank"
                                 class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg transition flex items-center justify-center gap-2">
                                 <i class="fa-brands fa-whatsapp text-base"></i>

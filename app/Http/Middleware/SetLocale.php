@@ -15,6 +15,11 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
+        if ($request->segment(1) === 'en') {
+            App::setLocale('en');
+            return $next($request);
+        }
+
         $locale = Session::get('locale', config('app.locale', 'ar'));
 
         if (!in_array($locale, ['ar', 'en'])) {

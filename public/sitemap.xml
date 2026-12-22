@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    <!-- Main Home Page -->
+    <url>
+        <loc>http://localhost/workshop_sa/public</loc>
+        <xhtml:link rel="alternate" hreflang="ar" href="http://localhost/workshop_sa/public" />
+        <xhtml:link rel="alternate" hreflang="en" href="http://localhost/workshop_sa/public/en" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="http://localhost/workshop_sa/public" />
+        <lastmod>2026-09-11T18:52:01+00:00</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>1.0</priority>
+    </url>
+
+    <!-- Services Index -->
+    <url>
+        <loc>http://localhost/workshop_sa/public/services</loc>
+        <xhtml:link rel="alternate" hreflang="ar" href="http://localhost/workshop_sa/public/services" />
+        <xhtml:link rel="alternate" hreflang="en" href="http://localhost/workshop_sa/public/en/services" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="http://localhost/workshop_sa/public/services" />
+        <lastmod>2026-08-18T10:31:32+00:00</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+
+    <!-- Single Services -->
+        <url>
+        <loc>http://localhost/workshop_sa/public/services/custom-bedroom-manufacturing</loc>
+        <xhtml:link rel="alternate" hreflang="ar" href="http://localhost/workshop_sa/public/services/custom-bedroom-manufacturing" />
+        <xhtml:link rel="alternate" hreflang="en" href="http://localhost/workshop_sa/public/en/services/custom-bedroom-manufacturing" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="http://localhost/workshop_sa/public/services/custom-bedroom-manufacturing" />
+        <lastmod>2026-08-18T10:31:32+00:00</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+        <url>
+        <loc>http://localhost/workshop_sa/public/services/executive-offices-boardrooms</loc>
+        <xhtml:link rel="alternate" hreflang="ar" href="http://localhost/workshop_sa/public/services/executive-offices-boardrooms" />
+        <xhtml:link rel="alternate" hreflang="en" href="http://localhost/workshop_sa/public/en/services/executive-offices-boardrooms" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="http://localhost/workshop_sa/public/services/executive-offices-boardrooms" />
+        <lastmod>2026-08-18T10:31:32+00:00</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+        <url>
+        <loc>http://localhost/workshop_sa/public/services/exhibition-booths-pavilions</loc>
+        <xhtml:link rel="alternate" hreflang="ar" href="http://localhost/workshop_sa/public/services/exhibition-booths-pavilions" />
+        <xhtml:link rel="alternate" hreflang="en" href="http://localhost/workshop_sa/public/en/services/exhibition-booths-pavilions" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="http://localhost/workshop_sa/public/services/exhibition-booths-pavilions" />
+        <lastmod>2026-08-18T10:31:32+00:00</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+        <url>
+        <loc>http://localhost/workshop_sa/public/services/wood-wall-cladding-features</loc>
+        <xhtml:link rel="alternate" hreflang="ar" href="http://localhost/workshop_sa/public/services/wood-wall-cladding-features" />
+        <xhtml:link rel="alternate" hreflang="en" href="http://localhost/workshop_sa/public/en/services/wood-wall-cladding-features" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="http://localhost/workshop_sa/public/services/wood-wall-cladding-features" />
+        <lastmod>2026-08-18T10:31:32+00:00</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+        <url>
+        <loc>http://localhost/workshop_sa/public/services/luxury-custom-doors</loc>
+        <xhtml:link rel="alternate" hreflang="ar" href="http://localhost/workshop_sa/public/services/luxury-custom-doors" />
+        <xhtml:link rel="alternate" hreflang="en" href="http://localhost/workshop_sa/public/en/services/luxury-custom-doors" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="http://localhost/workshop_sa/public/services/luxury-custom-doors" />
+        <lastmod>2026-08-18T10:31:32+00:00</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    
+    <!-- Portfolio Gallery -->
+    <url>
+        <loc>http://localhost/workshop_sa/public/portfolio</loc>
+        <xhtml:link rel="alternate" hreflang="ar" href="http://localhost/workshop_sa/public/portfolio" />
+        <xhtml:link rel="alternate" hreflang="en" href="http://localhost/workshop_sa/public/en/portfolio" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="http://localhost/workshop_sa/public/portfolio" />
+        <lastmod>2026-09-11T18:52:01+00:00</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+
+    <!-- Single Portfolio Projects -->
+        <url>
+        <loc>http://localhost/workshop_sa/public/portfolio/designing-childrens-bedrooms</loc>
+        <xhtml:link rel="alternate" hreflang="ar" href="http://localhost/workshop_sa/public/portfolio/designing-childrens-bedrooms" />
+        <xhtml:link rel="alternate" hreflang="en" href="http://localhost/workshop_sa/public/en/portfolio/designing-childrens-bedrooms" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="http://localhost/workshop_sa/public/portfolio/designing-childrens-bedrooms" />
+        <lastmod>2026-09-11T18:52:01+00:00</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    
+    <!-- Custom Order Page -->
+    <url>
+        <loc>http://localhost/workshop_sa/public/custom-order</loc>
+        <xhtml:link rel="alternate" hreflang="ar" href="http://localhost/workshop_sa/public/custom-order" />
+        <xhtml:link rel="alternate" hreflang="en" href="http://localhost/workshop_sa/public/en/custom-order" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="http://localhost/workshop_sa/public/custom-order" />
+        <lastmod>2026-08-18T10:31:32+00:00</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+
+    <!-- About Us Page -->
+    <url>
+        <loc>http://localhost/workshop_sa/public/about-us</loc>
+        <xhtml:link rel="alternate" hreflang="ar" href="http://localhost/workshop_sa/public/about-us" />
+        <xhtml:link rel="alternate" hreflang="en" href="http://localhost/workshop_sa/public/en/about-us" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="http://localhost/workshop_sa/public/about-us" />
+        <lastmod>2026-09-03T10:14:05+00:00</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+
+    <!-- Contact Page -->
+    <url>
+        <loc>http://localhost/workshop_sa/public/contact</loc>
+        <xhtml:link rel="alternate" hreflang="ar" href="http://localhost/workshop_sa/public/contact" />
+        <xhtml:link rel="alternate" hreflang="en" href="http://localhost/workshop_sa/public/en/contact" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="http://localhost/workshop_sa/public/contact" />
+        <lastmod>2026-08-18T10:31:31+00:00</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+
+    <!-- Custom Dynamic Pages -->
+        <url>
+        <loc>http://localhost/workshop_sa/public/page/warranty-policy</loc>
+        <xhtml:link rel="alternate" hreflang="ar" href="http://localhost/workshop_sa/public/page/warranty-policy" />
+        <xhtml:link rel="alternate" hreflang="en" href="http://localhost/workshop_sa/public/en/page/warranty-policy" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="http://localhost/workshop_sa/public/page/warranty-policy" />
+        <lastmod>2026-08-18T10:31:33+00:00</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+        <url>
+        <loc>http://localhost/workshop_sa/public/page/terms-and-conditions</loc>
+        <xhtml:link rel="alternate" hreflang="ar" href="http://localhost/workshop_sa/public/page/terms-and-conditions" />
+        <xhtml:link rel="alternate" hreflang="en" href="http://localhost/workshop_sa/public/en/page/terms-and-conditions" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="http://localhost/workshop_sa/public/page/terms-and-conditions" />
+        <lastmod>2026-08-18T10:31:33+00:00</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    </urlset>

@@ -36,6 +36,10 @@ class SettingsSeeder extends Seeder
             ['key' => 'working_hours_ar', 'value' => 'السبت - الخميس: 8:00 صباحاً - 9:00 مساءً', 'group' => 'contact', 'type' => 'text', 'label_ar' => 'ساعات العمل بالعربي', 'label_en' => 'Working Hours (Arabic)'],
             ['key' => 'working_hours_en', 'value' => 'Sat - Thu: 8:00 AM - 9:00 PM', 'group' => 'contact', 'type' => 'text', 'label_ar' => 'ساعات العمل بالإنجليزي', 'label_en' => 'Working Hours (English)'],
             ['key' => 'google_maps_embed', 'value' => '', 'group' => 'contact', 'type' => 'textarea', 'label_ar' => 'كود خريطة جوجل (Iframe)', 'label_en' => 'Google Maps Embed'],
+            ['key' => 'geo_latitude', 'value' => '', 'group' => 'contact', 'type' => 'text', 'label_ar' => 'خط العرض (Latitude)', 'label_en' => 'Latitude'],
+            ['key' => 'geo_longitude', 'value' => '', 'group' => 'contact', 'type' => 'text', 'label_ar' => 'خط الطول (Longitude)', 'label_en' => 'Longitude'],
+            ['key' => 'whatsapp_default_msg_ar', 'value' => '', 'group' => 'contact', 'type' => 'textarea', 'label_ar' => 'رسالة الواتساب الجاهزة بالعربي', 'label_en' => 'Default WhatsApp Message (Arabic)'],
+            ['key' => 'whatsapp_default_msg_en', 'value' => '', 'group' => 'contact', 'type' => 'textarea', 'label_ar' => 'رسالة الواتساب الجاهزة بالإنجليزي', 'label_en' => 'Default WhatsApp Message (English)'],
 
             // Social Media
             ['key' => 'social_instagram', 'value' => 'https://instagram.com/artisanwood', 'group' => 'social', 'type' => 'text', 'label_ar' => 'رابط انستغرام', 'label_en' => 'Instagram URL'],

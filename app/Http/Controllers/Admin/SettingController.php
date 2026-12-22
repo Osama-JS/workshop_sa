@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Frontend\SeoController;
 use App\Models\Setting;
 use App\Services\MailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 
 class SettingController extends Controller
 {
@@ -20,7 +22,38 @@ class SettingController extends Controller
     public function index()
     {
         $allSettings = Setting::all()->keyBy('key');
-        return view('admin.settings.index', compact('allSettings'));
+        $sitemapPath = public_path('sitemap.xml');
+        $sitemapInfo = [
+            'exists' => File::exists($sitemapPath),
+            'updated_at' => File::exists($sitemapPath) ? date('Y-m-d H:i:s', File::lastModified($sitemapPath)) : null,
+            'size' => File::exists($sitemapPath) ? File::size($sitemapPath) : 0,
+        ];
+        return view('admin.settings.index', compact('allSettings', 'sitemapInfo'));
+    }
+
+    public function generateSitemap()
+    {
+        $built = SeoController::buildSitemapXml();
+        File::put(public_path('sitemap.xml'), $built['xml']);
+
+        Setting::set('sitemap_last_generated_at', now()->toDateTimeString(), 'seo', 'text');
+        Setting::set('sitemap_url_count', (string) $built['count'], 'seo', 'text');
+        Cache::forget('site_settings');
+
+        return back()->with('success', "تم إنشاء وتحديث خريطة الموقع (sitemap.xml) بنجاح ({$built['count']} رابط).");
+    }
+
+    public function downloadSitemap()
+    {
+        $path = public_path('sitemap.xml');
+        if (!File::exists($path)) {
+            $built = SeoController::buildSitemapXml();
+            File::put($path, $built['xml']);
+        }
+
+        return response()->download($path, 'sitemap.xml', [
+            'Content-Type' => 'application/xml; charset=UTF-8',
+        ]);
     }
 
     public function update(Request $request)

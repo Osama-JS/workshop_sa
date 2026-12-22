@@ -132,7 +132,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                     @foreach($portfolio->images as $img)
                         <div onclick="openLightbox('{{ storage_asset($img->file_path) }}')" class="glass-card rounded-2xl overflow-hidden aspect-square cursor-pointer group relative">
-                            <img src="{{ storage_asset($img->file_path) }}" alt="Project Photo" class="w-full h-full object-cover group-hover:scale-110 transition duration-300">
+                            <img src="{{ storage_asset($img->file_path) }}" alt="{{ $img->alt }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition duration-300">
                             <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xl">
                                 <i class="fa-solid fa-magnifying-glass-plus"></i>
                             </div>

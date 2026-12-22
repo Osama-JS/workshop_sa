@@ -3,47 +3,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', \App\Models\Setting::get('meta_title_' . app()->getLocale(), \App\Models\Setting::get('site_name_' . app()->getLocale(), 'أرتيزان للأعمال الخشبية الفاخرة')))</title>
+    @php
+        $loc = app()->getLocale();
+        $seoTitle = \App\Models\Setting::get('seo_meta_title_' . $loc)
+            ?: \App\Models\Setting::get('meta_title_' . $loc)
+            ?: \App\Models\Setting::get('site_name_' . $loc, 'أرتيزان للأعمال الخشبية الفاخرة');
+        $seoDesc = \App\Models\Setting::get('seo_meta_desc_' . $loc)
+            ?: \App\Models\Setting::get('meta_desc_' . $loc)
+            ?: 'ورشة سعودية متخصصة في صناعة غرف النوم الفاخرة، المكاتب التنفيذية، بوثات المعارض، والديكورات والتكسيات الخشبية الراقية.';
+        $seoKeywords = \App\Models\Setting::get('seo_keywords_' . $loc)
+            ?: \App\Models\Setting::get('meta_keywords_' . $loc)
+            ?: 'أعمال خشبية, نجارة فاخرة, غرف نوم خشب طبيعي, بوثات معارض الرياض, ديكورات خشبية';
+        $schemaLogo = \App\Models\Setting::get('site_logo');
+        $schemaSameAs = array_values(array_filter([
+            \App\Models\Setting::get('social_instagram'),
+            \App\Models\Setting::get('social_x'),
+            \App\Models\Setting::get('social_tiktok'),
+            \App\Models\Setting::get('social_snapchat'),
+            \App\Models\Setting::get('social_linkedin'),
+            \App\Models\Setting::get('social_youtube'),
+        ]));
+        $localBusinessSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'HomeAndConstructionBusiness',
+            'name' => \App\Models\Setting::get('site_name_' . $loc, 'أرتيزان للأعمال الخشبية'),
+            'description' => $seoDesc,
+            'url' => url('/'),
+            'telephone' => \App\Models\Setting::get('contact_phone') ?: \App\Models\Setting::get('phone', ''),
+            'email' => \App\Models\Setting::get('contact_email') ?: \App\Models\Setting::get('email', ''),
+            'address' => [
+                '@type' => 'PostalAddress',
+                'streetAddress' => \App\Models\Setting::get('contact_address_' . $loc) ?: \App\Models\Setting::get('address_' . $loc, ''),
+                'addressLocality' => 'Riyadh',
+                'addressCountry' => 'SA',
+            ],
+            'priceRange' => '$$',
+        ];
+        if ($schemaLogo) {
+            $localBusinessSchema['image'] = storage_asset($schemaLogo);
+            $localBusinessSchema['logo'] = storage_asset($schemaLogo);
+        }
+        if (!empty($schemaSameAs)) {
+            $localBusinessSchema['sameAs'] = $schemaSameAs;
+        }
+        $geoLat = \App\Models\Setting::get('geo_latitude');
+        $geoLng = \App\Models\Setting::get('geo_longitude');
+        if ($geoLat !== null && $geoLat !== '' && $geoLng !== null && $geoLng !== '') {
+            $localBusinessSchema['geo'] = [
+                '@type' => 'GeoCoordinates',
+                'latitude' => (float) $geoLat,
+                'longitude' => (float) $geoLng,
+            ];
+        }
+    @endphp
+    <title>@yield('title', $seoTitle)</title>
     
     <!-- SEO Meta Tags -->
-    <meta name="description" content="@yield('meta_description', \App\Models\Setting::get('meta_desc_' . app()->getLocale(), 'ورشة سعودية رائدة متخصصة في صناعة غرف النوم الفاخرة، المكاتب التنفيذية، بوثات المعارض، والديكورات والتكسيات الخشبية الراقية.'))">
-    <meta name="keywords" content="@yield('meta_keywords', \App\Models\Setting::get('meta_keywords_' . app()->getLocale(), 'أعمال خشبية, نجارة فاخرة, غرف نوم خشب طبيعي, بوثات معارض الرياض, ديكورات خشبية, ورشة نجارة بالرياض'))">
+    <meta name="description" content="@yield('meta_description', $seoDesc)">
+    <meta name="keywords" content="@yield('meta_keywords', $seoKeywords)">
     <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="alternate" hreflang="ar" href="{{ localized_url('ar') }}">
+    <link rel="alternate" hreflang="en" href="{{ localized_url('en') }}">
+    <link rel="alternate" hreflang="x-default" href="{{ localized_url('ar') }}">
 
     <!-- Open Graph / Facebook / WhatsApp Preview -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="@yield('title', \App\Models\Setting::get('meta_title_' . app()->getLocale(), \App\Models\Setting::get('site_name_' . app()->getLocale(), 'أرتيزان للأعمال الخشبية الفاخرة')))">
-    <meta property="og:description" content="@yield('meta_description', \App\Models\Setting::get('meta_desc_' . app()->getLocale(), 'ورشة سعودية متخصصة في تفصيل وصناعة أفخر الأعمال الخشبية والديكورات.'))">
+    <meta property="og:title" content="@yield('title', $seoTitle)">
+    <meta property="og:description" content="@yield('meta_description', $seoDesc)">
     @if($logo = \App\Models\Setting::get('site_logo'))
         <meta property="og:image" content="{{ storage_asset($logo) }}">
     @endif
-    <meta property="og:site_name" content="{{ \App\Models\Setting::get('site_name_' . app()->getLocale(), 'أرتيزان للأعمال الخشبية') }}">
+    <meta property="og:site_name" content="{{ \App\Models\Setting::get('site_name_' . $loc, 'أرتيزان للأعمال الخشبية') }}">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('title', \App\Models\Setting::get('site_name_' . app()->getLocale()))">
-    <meta name="twitter:description" content="@yield('meta_description', \App\Models\Setting::get('meta_desc_' . app()->getLocale()))">
+    <meta name="twitter:title" content="@yield('title', $seoTitle)">
+    <meta name="twitter:description" content="@yield('meta_description', $seoDesc)">
 
     <!-- Schema.org JSON-LD LocalBusiness Structured Data for Google -->
-    <script type="application/ld+json">
-    {
-        "@@context": "https://schema.org",
-        "@@type": "HomeAndConstructionBusiness",
-        "name": "{{ \App\Models\Setting::get('site_name_' . app()->getLocale(), 'ورشة أرتيزان للأعمال الخشبية الفاخرة') }}",
-        "description": "{{ \App\Models\Setting::get('meta_desc_' . app()->getLocale(), 'تصنيع وتفصيل الأعمال الخشبية الفاخرة وغرف النوم والمكاتب وبوثات المعارض') }}",
-        "url": "{{ url('/') }}",
-        "telephone": "{{ \App\Models\Setting::get('phone', '+966500000000') }}",
-        "email": "{{ \App\Models\Setting::get('email', 'info@artisanwood.sa') }}",
-        "address": {
-            "@@type": "PostalAddress",
-            "streetAddress": "{{ \App\Models\Setting::get('address_' . app()->getLocale(), 'الرياض - المنطقة الصناعية') }}",
-            "addressLocality": "Riyadh",
-            "addressCountry": "SA"
-        },
-        "priceRange": "$$"
-    }
-    </script>
+    <script type="application/ld+json">{!! json_encode($localBusinessSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}</script>
+    @stack('schema')
 
     <!-- Favicon -->
     @if($favicon = \App\Models\Setting::get('site_favicon'))
@@ -566,8 +606,8 @@
 
                 <div class="hidden sm:block h-3.5 w-px bg-white/10"></div>
 
-                <!-- Language Switcher: Hidden on small screens (only on sm+), since it's prominent in the mobile drawer -->
-                <a href="{{ route('locale.switch', app()->getLocale() === 'ar' ? 'en' : 'ar') }}" 
+                <!-- Language Switcher: Independent SEO URLs (/ vs /en/...) -->
+                <a href="{{ localized_url(app()->getLocale() === 'ar' ? 'en' : 'ar') }}" 
                     class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-gold-500/30 bg-white/5 hover:bg-gold-500/15 text-slate-200 hover:text-gold-400 text-xs font-bold transition-all duration-300 shadow-xs group"
                     title="{{ app()->getLocale() === 'ar' ? 'Switch to English' : 'التحويل للغة العربية' }}">
                     <i class="fa-solid fa-globe text-gold-400 group-hover:rotate-45 transition-transform duration-300 text-[11px]"></i>
@@ -725,7 +765,7 @@
             <!-- Drawer Footer -->
             <div class="space-y-4 pt-6 border-t border-white/10 mt-6">
                 <!-- Dual-State Language Switcher Card -->
-                <a href="{{ route('locale.switch', app()->getLocale() === 'ar' ? 'en' : 'ar') }}" 
+                <a href="{{ localized_url(app()->getLocale() === 'ar' ? 'en' : 'ar') }}" 
                     class="w-full py-3 px-4 rounded-2xl bg-white/5 border border-gold-500/30 flex items-center justify-between text-xs font-bold text-slate-200 hover:bg-gold-500/10 hover:text-gold-400 transition">
                     <span class="flex items-center gap-2.5">
                         <i class="fa-solid fa-globe text-gold-500 text-base"></i>
@@ -924,14 +964,8 @@
         </div>
 
         <!-- Copyright -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-4 text-xs text-slate-500">
             <p>© {{ date('Y') }} {{ \App\Models\Setting::get('site_name_' . app()->getLocale(), 'أرتيزان للأعمال الخشبية') }}. {{ app()->getLocale() === 'ar' ? 'جميع الحقوق محفوظة' : 'All rights reserved.' }}</p>
-            <div class="flex items-center gap-4">
-                <a href="{{ route('admin.login') }}" class="text-slate-600 hover:text-slate-400 transition flex items-center gap-1">
-                    <i class="fa-solid fa-lock text-[10px]"></i>
-                    <span>{{ app()->getLocale() === 'ar' ? 'بوابة الإدارة' : 'Admin Portal' }}</span>
-                </a>
-            </div>
         </div>
     </footer>
 
